@@ -1,28 +1,28 @@
 // Ships at sea (raiders, merchants, navy patrols), arrows, the volley and raid buttons, and loot from sunk ships.
 // Crews shoot by themselves when in range. P65: the Shallows are safer, not safe: only small raiders sail there, and there are no big waves.
 // The witness rule: shooting a merchant or navy ship is a crime only if a navy ship sees it. Witnesses chase you until they lose you. No wanted level.
-import {COMBAT, ENEMIES, WITNESS, ISLES, RAM, FORTS, FREEPORT, TUNING, BOSS, FIRE_ARROWS, CAMPS, PIRATE_PLANS, SHIPS, ABILITIES, CAPTAIN, PLANS, FORT_LV, SHIP_LV, REVEAL, NAMED, FILL, LAIR_NEED} from './config.js?v=98f7895';
-import {WORLD, RAIDERS, TRAFFIC, ISLANDS, CITIES, HOME, HARBORS, TOWN_PIERS, PIER_LEN, rival, zoneAt, waveAt, seaPose, pushOut, landDist, siteFor, hullAground} from './world.js?v=98f7895';
-import {G, ship, holdUsed, save, gain, lvl, putAboard, room, rank, isExplored, reveal, stat, shipDeed} from './state.js?v=98f7895';
-import {scene, screenToSea, setLair} from './scene.js?v=98f7895';
-import {wreckModel} from './models.js?v=98f7895';
-import {buildShip, animateShip, mesh, SPECS} from './ships.js?v=98f7895';
-import {mergeStatic, freeModel} from './merge.js?v=98f7895';
-import {LAIR, LAIR_ROCKS, updateLair} from './lair.js?v=98f7895';
-import {award} from './trophies.js?v=98f7895';
-import {makeFire, updateFire, burn} from './fire.js?v=98f7895';
-import {blessing, fighters, hasSail} from './crew.js?v=98f7895';
-import {progress, goal} from './quests.js?v=98f7895';
-import {arrowK, ramDmg, powerCd, powerFlight, powerR, powerSeek, showerK, fireSecs} from './upgrades.js?v=98f7895';
-import {rollColor, unlockColor, colorName} from './colors.js?v=98f7895';
-import {toast, popLater} from './ui.js?v=98f7895';
-import {sink, rowNow, ROW} from './player.js?v=98f7895';
-import {sinkPose, startSink, updateSinking} from './sinking.js?v=98f7895';
-import {TOD} from './daynight.js?v=98f7895';
-import {buildFortress, buildCamp, FORT_GUNS} from './monuments.js?v=98f7895';
-import {sfx} from './audio.js?v=98f7895';
-import {myLevel} from './levels.js?v=98f7895';
-import {isHeld, hold} from './war.js?v=98f7895';
+import {COMBAT, ENEMIES, WITNESS, ISLES, RAM, FORTS, FREEPORT, TUNING, BOSS, FIRE_ARROWS, CAMPS, PIRATE_PLANS, SHIPS, ABILITIES, CAPTAIN, PLANS, FORT_LV, SHIP_LV, REVEAL, NAMED, FILL, LAIR_NEED} from './config.js?v=08fc0a5';
+import {WORLD, RAIDERS, TRAFFIC, ISLANDS, CITIES, HOME, HARBORS, TOWN_PIERS, PIER_LEN, rival, zoneAt, waveAt, seaPose, pushOut, landDist, siteFor, hullAground} from './world.js?v=08fc0a5';
+import {G, ship, holdUsed, save, gain, lvl, putAboard, room, rank, isExplored, reveal, stat, shipDeed} from './state.js?v=08fc0a5';
+import {scene, screenToSea, setLair} from './scene.js?v=08fc0a5';
+import {wreckModel} from './models.js?v=08fc0a5';
+import {buildShip, animateShip, mesh, SPECS} from './ships.js?v=08fc0a5';
+import {mergeStatic, freeModel} from './merge.js?v=08fc0a5';
+import {LAIR, LAIR_ROCKS, updateLair} from './lair.js?v=08fc0a5';
+import {award} from './trophies.js?v=08fc0a5';
+import {makeFire, updateFire, burn} from './fire.js?v=08fc0a5';
+import {blessing, fighters, hasSail} from './crew.js?v=08fc0a5';
+import {progress, goal} from './quests.js?v=08fc0a5';
+import {arrowK, ramDmg, powerCd, powerFlight, powerR, powerSeek, showerK, fireSecs} from './upgrades.js?v=08fc0a5';
+import {rollColor, unlockColor, colorName} from './colors.js?v=08fc0a5';
+import {toast, popLater} from './ui.js?v=08fc0a5';
+import {sink, rowNow, ROW} from './player.js?v=08fc0a5';
+import {sinkPose, startSink, updateSinking} from './sinking.js?v=08fc0a5';
+import {TOD} from './daynight.js?v=08fc0a5';
+import {buildFortress, buildCamp, FORT_GUNS} from './monuments.js?v=08fc0a5';
+import {sfx} from './audio.js?v=08fc0a5';
+import {myLevel} from './levels.js?v=08fc0a5';
+import {isHeld, hold, revealArea} from './war.js?v=08fc0a5';
 
 const T = window.THREE;
 const $ = id => document.getElementById(id);
@@ -857,7 +857,7 @@ for (const e of enemies) if (e.fort && e.owner === 'pirate' && (G.S.freePorts ||
 // and the island's patrol never come back (heldAway keeps them down while it lies in ruins, for good now), its no-go waters and
 // warnings end with it (they only count standing fortresses), no one takes the island from you, and it is yours on the war map.
 // A pirate one can still be made a free port as in v1.0 (sink its guards, hold the bay: updateFreePorts).
-function holdFort(f){ f.held = true; f.respawn = 1e9; hold(f.isle.name); f.isle.take = f.isle.aiTake = 0; save(); }
+function holdFort(f){ f.held = true; f.respawn = 1e9; hold(f.isle.name); f.isle.take = f.isle.aiTake = 0; revealArea(f.isle); save(); } // P139: its whole area shows on the chart
 // loading: the fortresses you hold lie in ruins with their guards and patrol gone (which guards were still afloat is not saved)
 for (const f of enemies) if (f.fort && !f.camp && f.owner !== 'you' && isHeld(f.isle.name)){ Object.assign(f, {held:true, dead:true, respawn:1e9, sinkT:99, hull:0, angry:false});
   for (const g of [...f.guards, f.isle.patrol]) if (g && g.isle === f.isle && !g.named) Object.assign(g, {dead:true, respawn:1e9, sinkT:99, angry:false}); }

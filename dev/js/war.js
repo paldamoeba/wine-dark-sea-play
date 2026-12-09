@@ -2,9 +2,9 @@
 // Nicholas: "A fort you clear is yours: green on the war map at once. It pays nothing and cannot be attacked until you found a city
 // on it." The save keeps the islands whose fortress you cleared in S.held (a list of names; an old save simply has none). The
 // pirate free ports (S.freePorts, v1.0) count as yours too. Combat (combat.js holdFort) adds to the list; nothing takes from it yet.
-import {G} from './state.js?v=98f7895';
-import {ISLANDS, WORLD} from './world.js?v=98f7895';
-import {WAR_COLORS} from './config.js?v=98f7895';
+import {G} from './state.js?v=08fc0a5';
+import {ISLANDS, WORLD, EXP_N, EXP_CELL} from './world.js?v=08fc0a5';
+import {WAR_COLORS} from './config.js?v=08fc0a5';
 
 export const WAR_COL = WAR_COLORS;
 export const heldNames = () => [...new Set([...(G.S.held || []), ...(G.S.freePorts || [])])];
@@ -36,5 +36,17 @@ export function warCells(){
     for (const o of seeds) if (o !== is && poly.length) poly = clip(poly, is, o);
     return {is, poly}; }).filter(c => c.poly.length > 2);
   return cells; }
+// P139 (Nicholas, Dec 9): take a fortress and its whole area shows on the chart, not just the circle around it
+export function revealArea(is){
+  const cell = warCells().find(c => c.is === is); if (!cell) return false;
+  const P = cell.poly, xs = P.map(p => p[0]), ys = P.map(p => p[1]), e = G.explored; let changed = false;
+  const inside = (x, y) => { for (let i = 0; i < P.length; i++){ const a = P[i], b = P[(i + 1) % P.length]; if ((b[0] - a[0])*(y - a[1]) - (b[1] - a[1])*(x - a[0]) < 0) return false; } return true; };
+  const sign = (() => { let s = 0; for (let i = 0; i < P.length; i++){ const a = P[i], b = P[(i + 1) % P.length]; s += a[0]*b[1] - b[0]*a[1]; } return s; })(); // the cells are convex; this makes the test work either way round
+  const ok = sign >= 0 ? inside : (x, y) => { for (let i = 0; i < P.length; i++){ const a = P[i], b = P[(i + 1) % P.length]; if ((b[0] - a[0])*(y - a[1]) - (b[1] - a[1])*(x - a[0]) > 0) return false; } return true; };
+  for (let row = Math.max(0, Math.floor(Math.min(...ys)/EXP_CELL)); row <= Math.min(EXP_N - 1, Math.floor(Math.max(...ys)/EXP_CELL)); row++)
+    for (let col = Math.max(0, Math.floor(Math.min(...xs)/EXP_CELL)); col <= Math.min(EXP_N - 1, Math.floor(Math.max(...xs)/EXP_CELL)); col++){
+      const i = row*EXP_N + col; if (!e[i] && ok((col + .5)*EXP_CELL, (row + .5)*EXP_CELL)){ e[i] = 1; changed = true; } }
+  if (changed) G.exploredRev++;
+  return changed; }
 // a short key of every cell's owner: when it changes, the chart paints its cells again
 export const ownersKey = () => warCells().map(c => ownerOf(c.is)[0]).join('');

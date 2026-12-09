@@ -1,7 +1,7 @@
 // Your fleet: every ship you build stays yours, moored at Kallisto with its own upgrades, hull and paint.
 // Switch ships at the Kallisto shipwright. Your crew comes with you (sailors beyond the seats wait on the pier).
-import {SHIPS, CAPTAIN, UPGRADES} from './config.js?v=98f7895';
-import {G, ship, used, capOf, LOADS} from './state.js?v=98f7895';
+import {SHIPS, CAPTAIN, UPGRADES} from './config.js?v=08fc0a5';
+import {G, ship, used, capOf, LOADS} from './state.js?v=08fc0a5';
 
 export const owned = () => G.S.owned || (G.S.owned = Array.from({length:G.S.tier + 1}, (_, i) => i));
 export const has = t => owned().includes(t);

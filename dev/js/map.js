@@ -1,18 +1,18 @@
 // The full chart: opens from the minimap. Drag to look around, pinch or scroll to zoom, tap to set a course.
 // Turned 45 degrees like the camera, so "up" on the chart is "up" on the screen.
-import {omen} from './omens.js?v=98f7895';
-import {OMENS} from './config.js?v=98f7895';
-import {WORLD, MAP, ISLANDS, WRECKS, HARBORS, EXP_N, STADION, CITIES, PIER_LEN, zoneAt, landDist, pushOut, PORTS} from './world.js?v=98f7895';
-import {IC, matPrice, goodPrice, goodSell, canBuyGood, GOOD_IC} from './menus.js?v=98f7895';
-import {GOODS} from './config.js?v=98f7895';
-import {sfx} from './audio.js?v=98f7895';
-import {playVideo, toast} from './ui.js?v=98f7895';
-import {ARENA} from './arena.js?v=98f7895';
-import {enemies, planReward, planSources, combatState, noGoZones, wanted} from './combat.js?v=98f7895';
-import {siteLevel, standing, LEVEL_COLOR} from './levels.js?v=98f7895';
-import {TREASURE_ISLES, chestReady} from './quests.js?v=98f7895';
-import {G, ship, isExplored, reveal, save, saveSettings} from './state.js?v=98f7895';
-import {WAR_COL, warOn, warCells, ownerOf, ownersKey} from './war.js?v=98f7895';
+import {omen} from './omens.js?v=08fc0a5';
+import {OMENS} from './config.js?v=08fc0a5';
+import {WORLD, MAP, ISLANDS, WRECKS, HARBORS, EXP_N, STADION, CITIES, PIER_LEN, zoneAt, landDist, pushOut, PORTS} from './world.js?v=08fc0a5';
+import {IC, matPrice, goodPrice, goodSell, canBuyGood, GOOD_IC} from './menus.js?v=08fc0a5';
+import {GOODS} from './config.js?v=08fc0a5';
+import {sfx} from './audio.js?v=08fc0a5';
+import {playVideo, toast} from './ui.js?v=08fc0a5';
+import {ARENA} from './arena.js?v=08fc0a5';
+import {enemies, planReward, planSources, combatState, noGoZones, wanted} from './combat.js?v=08fc0a5';
+import {siteLevel, standing, LEVEL_COLOR} from './levels.js?v=08fc0a5';
+import {TREASURE_ISLES, chestReady} from './quests.js?v=08fc0a5';
+import {G, ship, isExplored, reveal, save, saveSettings} from './state.js?v=08fc0a5';
+import {WAR_COL, warOn, warCells, ownerOf, ownersKey} from './war.js?v=08fc0a5';
 
 const $ = id => document.getElementById(id);
 const el = $('mapView'), cv = $('mapCv'), main = cv.getContext('2d');

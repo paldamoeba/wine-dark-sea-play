@@ -1,21 +1,21 @@
 // Puts the world into the 3D scene and animates it: islands, fishing spots, wrecks, gulls, wake, the player's boat.
-import {mergeStatic} from './merge.js?v=98f7895';
-import {SHIPS, IRON} from './config.js?v=98f7895';
-import {ISLANDS, SPOTS, WRECKS, HARBORS, CITIES, PIER_LEN, PIER, DOCK, WORLD as WORLD_N, home, hash, rng, waveAt, seaPose, inPoly, landDist, islandHeights, siteClear} from './world.js?v=98f7895';
-import {G, ship, lvl} from './state.js?v=98f7895';
-import {men} from './crew.js?v=98f7895';
-import {scene} from './scene.js?v=98f7895';
-import {slab, mineModel, mesh, cypress, roundTree, CYPRESS_TINTS, ROUND_TINTS, house, temple, gull, wreckModel, icebergModel, fishModel, farm, amphoraGeo} from './models.js?v=98f7895';
-import {buildShip, animateShip, statue, SPECS} from './ships.js?v=98f7895';
-import {figure} from './town.js?v=98f7895';
-import {buildTown, buildPort, depthIn, spotIn} from './townbuild.js?v=98f7895';
-import {makeFire, updateFire, burn} from './fire.js?v=98f7895';
-import {addGrass} from './grass.js?v=98f7895';
-import {sinkPose} from './sinking.js?v=98f7895';
-import {moored} from './fleet.js?v=98f7895';
-import {sailCount} from './upgrades.js?v=98f7895';
-import {hasSail} from './crew.js?v=98f7895';
-import {placeOnWaves} from './combat.js?v=98f7895';
+import {mergeStatic} from './merge.js?v=08fc0a5';
+import {SHIPS, IRON} from './config.js?v=08fc0a5';
+import {ISLANDS, SPOTS, WRECKS, HARBORS, CITIES, PIER_LEN, PIER, DOCK, WORLD as WORLD_N, home, hash, rng, waveAt, seaPose, inPoly, landDist, islandHeights, siteClear} from './world.js?v=08fc0a5';
+import {G, ship, lvl} from './state.js?v=08fc0a5';
+import {men} from './crew.js?v=08fc0a5';
+import {scene} from './scene.js?v=08fc0a5';
+import {slab, mineModel, mesh, cypress, roundTree, CYPRESS_TINTS, ROUND_TINTS, house, temple, gull, wreckModel, icebergModel, fishModel, farm, amphoraGeo} from './models.js?v=08fc0a5';
+import {buildShip, animateShip, statue, SPECS} from './ships.js?v=08fc0a5';
+import {figure} from './town.js?v=08fc0a5';
+import {buildTown, buildPort, depthIn, spotIn} from './townbuild.js?v=08fc0a5';
+import {makeFire, updateFire, burn} from './fire.js?v=08fc0a5';
+import {addGrass} from './grass.js?v=08fc0a5';
+import {sinkPose} from './sinking.js?v=08fc0a5';
+import {moored} from './fleet.js?v=08fc0a5';
+import {sailCount} from './upgrades.js?v=08fc0a5';
+import {hasSail} from './crew.js?v=08fc0a5';
+import {placeOnWaves} from './combat.js?v=08fc0a5';
 
 const T = window.THREE;
 // ---- pop in: trees and houses spring up with a little bounce as they come into view, and tuck away again far behind ----

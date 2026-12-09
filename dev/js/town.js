@@ -1,8 +1,8 @@
 // Townspeople: little hopping figures (no arms or legs) who wander the harbor towns.
 // They pop up one after another when you sail close, and pop away again before the town leaves the screen.
-import {rng} from './world.js?v=98f7895';
-import {G} from './state.js?v=98f7895';
-import {mat, beanGeo, cuteHead} from './ships.js?v=98f7895';
+import {rng} from './world.js?v=08fc0a5';
+import {G} from './state.js?v=08fc0a5';
+import {mat, beanGeo, cuteHead} from './ships.js?v=08fc0a5';
 
 const T = window.THREE;
 const COLORS = ['#cf9035', '#3f6c94', '#ece2cb', '#c64a3c', '#71873f', '#5c3470'];

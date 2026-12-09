@@ -1,9 +1,9 @@
 // Low-poly 3D models, built from simple shapes. The art pass (roadmap step 7) replaces these.
-import {hash} from './world.js?v=98f7895';
+import {hash} from './world.js?v=08fc0a5';
 
-import {smokeColumn} from './smoke.js?v=98f7895';
+import {smokeColumn} from './smoke.js?v=08fc0a5';
 const T = window.THREE;
-import {mat} from './ships.js?v=98f7895';
+import {mat} from './ships.js?v=08fc0a5';
 export const M = (c, o={}) => mat(c, o); // one shared material style for the whole world
 // smooth = rounded shading for round things (trees, pots) instead of flat facets
 // P65: an iron mine on the shore: a timber frame around a dark tunnel in a rock mound, a pile of rust-red ore and a little cart.

@@ -1,7 +1,7 @@
 // Sinking ships: the hull lists over, the bow lifts, and it slides under. Foam rings and floating planks are left behind.
-import {waveAt} from './world.js?v=98f7895';
-import {scene} from './scene.js?v=98f7895';
-import {mesh} from './models.js?v=98f7895';
+import {waveAt} from './world.js?v=08fc0a5';
+import {scene} from './scene.js?v=08fc0a5';
+import {mesh} from './models.js?v=08fc0a5';
 
 const T = window.THREE;
 

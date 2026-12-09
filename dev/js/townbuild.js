@@ -4,11 +4,11 @@
 // heights line the lanes at loose angles, packed near the water and thinning out inland, with gaps where trees stand; the
 // temple stands on the high ground (the hilltop if the town has one near, else a stepped platform at the top of the town)
 // with the city's god in front. Used by entities.js for every town; the size comes from townSize().
-import {CITIES, PIER_LEN, inPoly, siteClear, GREAT_CITIES} from './world.js?v=98f7895';
-import {mesh, cypress, roundTree, CYPRESS_TINTS, ROUND_TINTS, house, temple, farm, amphoraGeo, stall, well, stoa, crane, lighthouse, LIGHT_Y} from './models.js?v=98f7895';
-import {statue, torch, buildShip, TORCH_ROOTS} from './ships.js?v=98f7895';
-import {addTown} from './town.js?v=98f7895';
-import {mergeStatic} from './merge.js?v=98f7895';
+import {CITIES, PIER_LEN, inPoly, siteClear, GREAT_CITIES} from './world.js?v=08fc0a5';
+import {mesh, cypress, roundTree, CYPRESS_TINTS, ROUND_TINTS, house, temple, farm, amphoraGeo, stall, well, stoa, crane, lighthouse, LIGHT_Y} from './models.js?v=08fc0a5';
+import {statue, torch, buildShip, TORCH_ROOTS} from './ships.js?v=08fc0a5';
+import {addTown} from './town.js?v=08fc0a5';
+import {mergeStatic} from './merge.js?v=08fc0a5';
 const mergeShip = sh => { try { mergeStatic(sh); } catch (e){} };
 
 const T = window.THREE;
