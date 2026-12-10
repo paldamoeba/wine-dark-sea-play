@@ -1,13 +1,13 @@
 // P77: the pirate king's lair, alone in the empty far north-east of the Aegean. Wine-dark water, a ring of black sea stacks with fires on them,
 // a dark fortress on a great rock, the burning wrecks of his victims, drifting embers and a red haze. It all clears once he is beaten.
-import {G} from './state.js?v=08fc0a5';
-import {scene, setLair} from './scene.js?v=08fc0a5';
-import {WORLD, waveAt, rng} from './world.js?v=08fc0a5';
-import {mesh, mat} from './ships.js?v=08fc0a5';
-import {wreckModel} from './models.js?v=08fc0a5';
-import {buildFortress} from './monuments.js?v=08fc0a5';
-import {makeFire, updateFire} from './fire.js?v=08fc0a5';
-import {mergeStatic} from './merge.js?v=08fc0a5';
+import {G} from './state.js?v=dd562bc';
+import {scene, setLair} from './scene.js?v=dd562bc';
+import {WORLD, waveAt, rng} from './world.js?v=dd562bc';
+import {mesh, mat} from './ships.js?v=dd562bc';
+import {wreckModel} from './models.js?v=dd562bc';
+import {buildFortress} from './monuments.js?v=dd562bc';
+import {makeFire, updateFire} from './fire.js?v=dd562bc';
+import {mergeStatic} from './merge.js?v=dd562bc';
 
 const T = window.THREE;
 // P89 (Nicholas): larger and more spaced out: everything sits LK times further from the middle than before

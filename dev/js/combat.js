@@ -1,28 +1,28 @@
 // Ships at sea (raiders, merchants, navy patrols), arrows, the volley and raid buttons, and loot from sunk ships.
 // Crews shoot by themselves when in range. P65: the Shallows are safer, not safe: only small raiders sail there, and there are no big waves.
 // The witness rule: shooting a merchant or navy ship is a crime only if a navy ship sees it. Witnesses chase you until they lose you. No wanted level.
-import {COMBAT, ENEMIES, WITNESS, ISLES, RAM, FORTS, FREEPORT, TUNING, BOSS, FIRE_ARROWS, CAMPS, PIRATE_PLANS, SHIPS, ABILITIES, CAPTAIN, PLANS, FORT_LV, SHIP_LV, REVEAL, NAMED, FILL, LAIR_NEED} from './config.js?v=08fc0a5';
-import {WORLD, RAIDERS, TRAFFIC, ISLANDS, CITIES, HOME, HARBORS, TOWN_PIERS, PIER_LEN, rival, zoneAt, waveAt, seaPose, pushOut, landDist, siteFor, hullAground} from './world.js?v=08fc0a5';
-import {G, ship, holdUsed, save, gain, lvl, putAboard, room, rank, isExplored, reveal, stat, shipDeed} from './state.js?v=08fc0a5';
-import {scene, screenToSea, setLair} from './scene.js?v=08fc0a5';
-import {wreckModel} from './models.js?v=08fc0a5';
-import {buildShip, animateShip, mesh, SPECS} from './ships.js?v=08fc0a5';
-import {mergeStatic, freeModel} from './merge.js?v=08fc0a5';
-import {LAIR, LAIR_ROCKS, updateLair} from './lair.js?v=08fc0a5';
-import {award} from './trophies.js?v=08fc0a5';
-import {makeFire, updateFire, burn} from './fire.js?v=08fc0a5';
-import {blessing, fighters, hasSail} from './crew.js?v=08fc0a5';
-import {progress, goal} from './quests.js?v=08fc0a5';
-import {arrowK, ramDmg, powerCd, powerFlight, powerR, powerSeek, showerK, fireSecs} from './upgrades.js?v=08fc0a5';
-import {rollColor, unlockColor, colorName} from './colors.js?v=08fc0a5';
-import {toast, popLater} from './ui.js?v=08fc0a5';
-import {sink, rowNow, ROW} from './player.js?v=08fc0a5';
-import {sinkPose, startSink, updateSinking} from './sinking.js?v=08fc0a5';
-import {TOD} from './daynight.js?v=08fc0a5';
-import {buildFortress, buildCamp, FORT_GUNS} from './monuments.js?v=08fc0a5';
-import {sfx} from './audio.js?v=08fc0a5';
-import {myLevel} from './levels.js?v=08fc0a5';
-import {isHeld, hold, revealArea} from './war.js?v=08fc0a5';
+import {COMBAT, ENEMIES, WITNESS, ISLES, RAM, FORTS, FREEPORT, TUNING, BOSS, FIRE_ARROWS, CAMPS, PIRATE_PLANS, SHIPS, ABILITIES, CAPTAIN, PLANS, FORT_LV, SHIP_LV, REVEAL, NAMED, FILL, LAIR_NEED} from './config.js?v=dd562bc';
+import {WORLD, RAIDERS, TRAFFIC, ISLANDS, CITIES, HOME, HARBORS, TOWN_PIERS, PIER_LEN, rival, zoneAt, waveAt, seaPose, pushOut, landDist, siteFor, hullAground} from './world.js?v=dd562bc';
+import {G, ship, holdUsed, save, gain, lvl, putAboard, room, rank, isExplored, reveal, stat, shipDeed} from './state.js?v=dd562bc';
+import {scene, screenToSea, setLair} from './scene.js?v=dd562bc';
+import {wreckModel} from './models.js?v=dd562bc';
+import {buildShip, animateShip, mesh, SPECS} from './ships.js?v=dd562bc';
+import {mergeStatic, freeModel} from './merge.js?v=dd562bc';
+import {LAIR, LAIR_ROCKS, updateLair} from './lair.js?v=dd562bc';
+import {award} from './trophies.js?v=dd562bc';
+import {makeFire, updateFire, burn} from './fire.js?v=dd562bc';
+import {blessing, fighters, hasSail} from './crew.js?v=dd562bc';
+import {progress, goal} from './quests.js?v=dd562bc';
+import {arrowK, ramDmg, powerCd, powerFlight, powerR, powerSeek, showerK, fireSecs} from './upgrades.js?v=dd562bc';
+import {rollColor, unlockColor, colorName} from './colors.js?v=dd562bc';
+import {toast, popLater} from './ui.js?v=dd562bc';
+import {sink, rowNow, ROW} from './player.js?v=dd562bc';
+import {sinkPose, startSink, updateSinking} from './sinking.js?v=dd562bc';
+import {TOD} from './daynight.js?v=dd562bc';
+import {buildFortress, buildCamp, FORT_GUNS} from './monuments.js?v=dd562bc';
+import {sfx} from './audio.js?v=dd562bc';
+import {myLevel} from './levels.js?v=dd562bc';
+import {isHeld, hold, revealArea} from './war.js?v=dd562bc';
 
 const T = window.THREE;
 const $ = id => document.getElementById(id);
@@ -1173,3 +1173,6 @@ function waters(dt){
   if (!T.hit && T.out > .4){ toast('Back in open water', 1.6); trespass = null; return; }
   if (T.hit && T.out > NOGO.cool){ for (const e of enemies) if (e.trespass){ e.trespass = false; e.angry = false; } trespass = null; }
 }
+// P139 (Nicholas: "ships don't attack me, the fort does not shoot"): the builder tools' "Raiders attack" switch off makes the whole sea
+// peaceful, and it is easy to forget. Say so when the game starts.
+setTimeout(() => { if (!G.settings.dev.raiders) toast('Builder tools: "Raiders attack" is off, so nobody fights you. Turn it on in Settings.', 7); }, 5000);

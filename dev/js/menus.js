@@ -1,19 +1,19 @@
 // The harbor and bag screens: tabs with drawn icons, picture cards, costs shown as coins and logs.
 // ui.js owns opening, closing and the button actions; this file only draws.
-import {SHIPS, FISH, TUNING, CREW, GOD_BLESSINGS, TIMBER, LINEN, BRONZE, REQUESTS, GOALS, STARTER_GOALS, UPGRADES, CAPTAIN, GOODS, TRADE, WAR, FREEPORT, CAMPS, PIRATE_PLANS, PLANS, WAREHOUSE, RAM, IRON, COLORS, POWER} from './config.js?v=08fc0a5';
-import {ISLANDS, CITIES, HARBORS, rival} from './world.js?v=08fc0a5';
-import {G, ship, holdUsed, lvl, rank, have, canPay, wareCap, room as roomFor, used as usedOf, capOf, shipName, RELEASE} from './state.js?v=08fc0a5';
-import {fleetBody, pinCard} from './fleetpage.js?v=08fc0a5';
-import {myLevel} from './levels.js?v=08fc0a5';
-import {PAINTS, SAILS, GODS, SPECS} from './ships.js?v=08fc0a5';
-import {founded, blessing, fighters, men, layout} from './crew.js?v=08fc0a5';
-import {planClues, wanted} from './combat.js?v=08fc0a5';
-import {piecesOf, studied, allPieces, timeLeft, mmss, span} from './shipyard.js?v=08fc0a5';
-import {board, active, canDeliver, goal, claims} from './quests.js?v=08fc0a5';
-import {costOf, effectText, maxOf, ramMat, ramDmg, upKeys, powerKeys, powerCd, powerR, powerSeek} from './upgrades.js?v=08fc0a5';
-import {colorHeld, colorInfo} from './colors.js?v=08fc0a5';
-import {shipPortrait} from './portrait.js?v=08fc0a5';
-import {owned, cantSwitch, captainOf, clock, tripPay, captainCost} from './fleet.js?v=08fc0a5';
+import {SHIPS, FISH, TUNING, CREW, GOD_BLESSINGS, TIMBER, LINEN, BRONZE, REQUESTS, GOALS, STARTER_GOALS, UPGRADES, CAPTAIN, GOODS, TRADE, WAR, FREEPORT, CAMPS, PIRATE_PLANS, PLANS, WAREHOUSE, RAM, IRON, COLORS, POWER} from './config.js?v=dd562bc';
+import {ISLANDS, CITIES, HARBORS, rival} from './world.js?v=dd562bc';
+import {G, ship, holdUsed, lvl, rank, have, canPay, wareCap, room as roomFor, used as usedOf, capOf, shipName, RELEASE} from './state.js?v=dd562bc';
+import {fleetBody, pinCard} from './fleetpage.js?v=dd562bc';
+import {myLevel} from './levels.js?v=dd562bc';
+import {PAINTS, SAILS, GODS, SPECS} from './ships.js?v=dd562bc';
+import {founded, blessing, fighters, men, layout} from './crew.js?v=dd562bc';
+import {planClues, wanted} from './combat.js?v=dd562bc';
+import {piecesOf, studied, allPieces, timeLeft, mmss, span} from './shipyard.js?v=dd562bc';
+import {board, active, canDeliver, goal, claims} from './quests.js?v=dd562bc';
+import {costOf, effectText, maxOf, ramMat, ramDmg, upKeys, powerKeys, powerCd, powerR, powerSeek} from './upgrades.js?v=dd562bc';
+import {colorHeld, colorInfo} from './colors.js?v=dd562bc';
+import {shipPortrait} from './portrait.js?v=dd562bc';
+import {owned, cantSwitch, captainOf, clock, tripPay, captainCost} from './fleet.js?v=dd562bc';
 
 // P71: the flags of the two cities, on a pole: Athens' owl on cream, Sparta's lambda on red (the same flags their ships fly)
 export const cityFlag = c => { const A = c === 'athens', id = 'fl' + c, top = A ? '#fbf7ea' : '#c33a2e', low = A ? '#e4dcc4' : '#7f1d17', edge = A ? '#b8322a' : '#e6c27a';
@@ -264,7 +264,9 @@ export const xBtn = '<button class="xbtn" data-act="close" aria-label="Close"><s
 export const top = (title, right) => `<div class="mhead"><div class="plank"><h1>${title}</h1></div>${xBtn}${right ? `<div class="mright">${right}</div>` : ''}</div>`;
 // the top line of every menu: drachmae, the warehouse (wood, bronze, linen) and the hold
 // each one a little bar with its picture on the left end; the hold's bar fills up as it gets full
-const rb = (icon, val, title, frac = null, cls = '', key = '') => `<span class="rb ${cls}" title="${title}" data-res="${key}"><span class="rbi">${icon}</span><span class="rbv">${frac !== null ? `<i style="width:${Math.min(100, frac*100)}%"></i>` : ''}<b>${val}</b></span></span>`;
+// P139 (Nicholas): big numbers no longer push the row onto a second line: 12,400 shows as 12.4k
+const shortNum = v => typeof v === 'number' && v >= 10000 ? (v >= 1e6 ? (v/1e6).toFixed(1) + 'M' : (v/1e3).toFixed(v >= 1e5 ? 0 : 1) + 'k') : v;
+const rb = (icon, val, title, frac = null, cls = '', key = '') => `<span class="rb ${cls}" title="${title}" data-res="${key}"><span class="rbi">${icon}</span><span class="rbv">${frac !== null ? `<i style="width:${Math.min(100, frac*100)}%"></i>` : ''}<b>${shortNum(val)}</b></span></span>`;
 const res = () => { const used = holdUsed(), cap = ship().hold;
   return `<div class="res">${rb(IC.coin, G.S.gold, 'Drachmae', null, 'gold', 'gold')}${rb(IC.wood, G.S.ware, 'Wood in the warehouse', null, '', 'wood')}${rb(IC.bronze, G.S.bronze || 0, 'Bronze in the warehouse', null, '', 'bronze')}${rb(IC.iron, G.S.iron || 0, 'Iron in the warehouse', null, '', 'iron')}${rb(IC.linen, G.S.linen || 0, 'Linen in the warehouse', null, '', 'linen')}${rb(IC.hold, `${used}/${cap}`, 'Hold', used/cap, used >= cap ? 'full' : '', 'hold')}</div>`; };
 export const card = (title, body, cls = '') => `<section class="card ${cls}">${title ? `<h3>${title}</h3>` : ''}${body}</section>`;
@@ -287,7 +289,7 @@ export function harborHTML(h){
 function marketTab(h){
   const S = G.S, val = catchValue(h);
   const tiles = Object.entries(FISH).map(([k, f]) => { const p = priceAt(h, k), best = p > f.price;
-    return `<div class="tile ${S.cargo[k] ? '' : 'dim'}">${best ? `<span class="badge">${IC.star}</span>` : ''}${IC.fish(FISH_COLOR[k])}<b>${f.label}</b><span class="n">× ${S.cargo[k] || 0}</span><span class="price">${chip(IC.coin, p)}</span></div>`; }).join('');
+    return `<div class="tile ${S.cargo[k] ? '' : 'dim'}">${best ? `<span class="badge">${IC.star}</span>` : ''}${IC.fish(FISH_COLOR[k])}<b>${f.label}</b><span class="n">${S.cargo[k] || 0}</span><span class="price">${chip(IC.coin, p)}</span></div>`; }).join('');
   // materials: each line shows the price, what you have in the warehouse and buttons for a few amounts
   const mrow = (k, desc, amounts) => { const p = matPrice(h, k), st = matStep(k), cheap = k === 'wood' ? p < TIMBER.price : k === 'linen' ? p < LINEN.price : false;
     if (p === null) return '';
@@ -381,7 +383,7 @@ function wareTab(){
   const up = (k, ic) => nx && nx.cap[k] > cap[k] ? `<span class="wnext">${ic}${cap[k]} → <b>${nx.cap[k]}</b></span>` : '';
   return card(`Warehouse · level ${lv + 1} of ${WAREHOUSE.length}`, `${row('wood', IC.wood)}${row('bronze', IC.bronze)}${row('iron', IC.iron)}${row('linen', IC.linen)}`)
     + (nx ? card('Next level', `<div class="wnexts">${up('wood', IC.wood)}${up('bronze', IC.bronze)}${up('iron', IC.iron)}${up('linen', IC.linen)}</div><div class="btnrow"><div class="cost">${costChips(nx.cost)}</div><button class="btn gold" data-act="wareup" ${canPay(nx.cost) ? '' : 'disabled'}>Build it</button></div>`) : card('Next level', '<span class="tag on">The biggest warehouse in the Aegean</span>'))
-    + card('Aboard your ship', `<div class="tiles">${['wood', 'bronze', 'iron', 'linen'].map(k => `<div class="tile ${S.cargo[k] ? '' : 'dim'}">${IC[k]}<b>${MAT_NAMES[k]}</b><span class="n">× ${S.cargo[k] || 0}</span></div>`).join('')}</div>`);
+    + card('Aboard your ship', `<div class="tiles">${['wood', 'bronze', 'iron', 'linen'].map(k => `<div class="tile ${S.cargo[k] ? '' : 'dim'}">${IC[k]}<b>${MAT_NAMES[k]}</b><span class="n">${S.cargo[k] || 0}</span></div>`).join('')}</div>`);
 }
 // The upgrade stage: your ship in the middle, upgrade slots around it (tap one to see it), its details below.
 export const sel = {up:'hull', pw:'shower'};
@@ -483,7 +485,7 @@ export function bagHTML(){
 }
 function holdTab(){
   const S = G.S, sh = ship(), used = holdUsed();
-  const tile = (icon, name, n, k) => `<div class="tile ${n ? '' : 'dim'}">${icon}<b>${name}</b><span class="n">× ${n}</span>${k && n ? `<button class="btn ghostdark small" data-act="toss" data-k="${k}">Throw 1</button>` : ''}</div>`;
+  const tile = (icon, name, n, k) => `<div class="tile ${n ? '' : 'dim'}">${icon}<b>${name}</b><span class="n">${n}</span>${k && n ? `<button class="btn ghostdark small" data-act="toss" data-k="${k}">Throw 1</button>` : ''}</div>`;
   const gu = usedOf('goods'), gc = capOf('goods'), wu = S.cargo.wood || 0, bu = S.cargo.bronze || 0, lu = S.cargo.linen || 0;
   return card(`Fish · ${used} of ${sh.hold}`, `${bar(used/sh.hold)}<div class="tiles">${Object.entries(FISH).map(([k, f]) => tile(IC.fish(FISH_COLOR[k]), f.label, S.cargo[k] || 0, k)).join('')}</div>
       <p class="note">Sell fish at any harbor.</p>`)

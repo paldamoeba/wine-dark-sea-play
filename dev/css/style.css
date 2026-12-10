@@ -1237,3 +1237,5 @@ body .sheet.menu .stvol input[type=range]{-webkit-appearance:none;appearance:non
 body.menuon .toast{z-index:31}
 /* P134: a pressed button by the boat (Raid, War council, the Arena games) lost its centering and jumped half its width to the right while the finger was down, so a tap on its left half fell on the sea */
 body .raid.near:active{transform:translate(-50%,2px)!important}
+/* P139 (Nicholas): the bag's money and supplies row always stays on one line on a phone */
+@media (max-width:480px){.res{flex-wrap:nowrap!important;gap:3px!important}.res .rb{flex:0 1 auto;min-width:0;padding-left:10px}.res .rbi{width:22px;height:22px}.res .rbi svg{width:21px;height:21px}.res .rbv{height:19px;padding:0 5px 0 13px}.res .rbv b{font-size:12px;white-space:nowrap}}
