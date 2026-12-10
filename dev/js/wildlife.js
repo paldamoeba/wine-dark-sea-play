@@ -1,12 +1,12 @@
 // Sea life: a whale that surfaces now and then (sail close for Poseidon's blessing) and dolphins that leap past on their own course.
-import {WILDLIFE} from './config.js?v=096a124';
-import {WORLD, landDist, waveAt, zoneAt} from './world.js?v=096a124';
-import {G, save, stat} from './state.js?v=096a124';
-import {scene} from './scene.js?v=096a124';
-import {whaleModel, dolphinModel, krakenModel} from './models.js?v=096a124';
-import {toast} from './ui.js?v=096a124';
-import {combatState} from './combat.js?v=096a124';
-import {sfx} from './audio.js?v=096a124';
+import {WILDLIFE} from './config.js?v=5718818';
+import {WORLD, landDist, waveAt, zoneAt} from './world.js?v=5718818';
+import {G, save, stat} from './state.js?v=5718818';
+import {scene} from './scene.js?v=5718818';
+import {whaleModel, dolphinModel, krakenModel} from './models.js?v=5718818';
+import {toast} from './ui.js?v=5718818';
+import {combatState} from './combat.js?v=5718818';
+import {sfx} from './audio.js?v=5718818';
 
 const T = window.THREE;
 const rand = ([a, b]) => a + Math.random()*(b - a);

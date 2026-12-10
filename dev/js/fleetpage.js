@@ -1,19 +1,20 @@
 // P70: the Fleet page: every ship you own and every ship you could own, with all there is to know about each.
 // Open it from the toolbar anywhere; changing ship, captains and the shipwrights' work still happen at Kallisto. Also: pinning a ship.
-import {SHIPS, PLANS, CAPTAIN, UPGRADES} from './config.js?v=096a124';
-import {G, ship, lvl, shipName, capOf, CARRY} from './state.js?v=096a124';
-import {IC, card, top, tabBar, tabs, shipImg, bar, chip, peg, yardAct, RENAME_COST, crewCards} from './menus.js?v=096a124';
-import {owned, cantSwitch, captainOf, clock, tripPay, captainCost, allCaptains} from './fleet.js?v=096a124';
-import {men} from './crew.js?v=096a124';
-import {SPECS, crewLayout} from './ships.js?v=096a124';
-import {piecesOf, studied, allPieces} from './shipyard.js?v=096a124';
-import {HARBORS} from './world.js?v=096a124';
-import {planSources} from './combat.js?v=096a124';
-import {ranksBody} from './records.js?v=096a124';
-import {myLevel, shipLevel, siteLevel, standing, LEVEL_WORD} from './levels.js?v=096a124';
+import {SHIPS, PLANS, CAPTAIN, UPGRADES} from './config.js?v=5718818';
+import {G, ship, lvl, shipName, capOf, CARRY} from './state.js?v=5718818';
+import {IC, card, top, tabBar, tabs, shipImg, bar, chip, peg, yardAct, RENAME_COST, crewCards} from './menus.js?v=5718818';
+import {owned, cantSwitch, captainOf, clock, tripPay, captainCost, allCaptains} from './fleet.js?v=5718818';
+import {men} from './crew.js?v=5718818';
+import {SPECS, crewLayout} from './ships.js?v=5718818';
+import {piecesOf, studied, allPieces} from './shipyard.js?v=5718818';
+import {HARBORS} from './world.js?v=5718818';
+import {planSources} from './combat.js?v=5718818';
+import {ranksBody} from './records.js?v=5718818';
+import {myLevel, shipLevel, siteLevel, standing, LEVEL_WORD} from './levels.js?v=5718818';
+import {homeBase} from './cities.js?v=5718818';
 
 const PIN = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 H15 L14.2 9.5 L18 13.5 V15 H13 L12 22 L11 15 H6 V13.5 L9.8 9.5Z" fill="#c4473b" stroke="#5a1e14" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
-export const atHome = () => !!(G.dock && G.dock.mode === 'moored' && G.dock.h === HARBORS[0]);
+export const atHome = () => !!(G.dock && G.dock.mode === 'moored' && homeBase(G.dock.h)); // P140: or at one of your cities
 const KING = 11;
 // P120: ships whose plans don't lie in a place you can sail to yet: a line of words instead of a list of fortresses
 const lateNote = t => t === KING ? 'Only the pirate king has them. Beat Polycrates and they are yours.' : t === 13 ? `The harbor masters give her plans to the captain who sinks 3 wanted pirates (${Math.min(3, G.S.wantedN || 0)} of 3). See the Jobs page.` : '';

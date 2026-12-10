@@ -1,20 +1,20 @@
 // The player's boat: sailing, big waves, fishing, wood, salvage, and regrowth of the world.
-import {FISH, TUNING, SHORE_FISH, WILDLIFE, COMBAT, WRECK_SIZES, IRON, FORTS} from './config.js?v=096a124';
-import {SPECS} from './ships.js?v=096a124';
-import {WORLD, ISLANDS, SPOTS, WRECKS, SHOALS, shoalOn, START, HARBORS, TOWN_PIERS, PIER_LEN, zoneAt, stormDepth, pushOut, shoreDist, landDist, hullAground as hullAgroundW} from './world.js?v=096a124';
-import {G, ship, holdUsed, save, gain, lvl, putAboard, room, stat, shipTime, unload} from './state.js?v=096a124';
-import {W} from './weather.js?v=096a124';
-import {steering} from './input.js?v=096a124';
-import {toast, showZone} from './ui.js?v=096a124';
-import {refreshTrees, spawnWake, ICEBERGS} from './entities.js?v=096a124';
-import {LAIR_ROCKS} from './lair.js?v=096a124';
-import {startFish, stopFish} from './fishing.js?v=096a124';
-import {blessing, rowBoost, rowBurst, hasSail, catchRoll} from './crew.js?v=096a124';
-import {progress} from './quests.js?v=096a124';
-import {startSink} from './sinking.js?v=096a124';
-import {sfx} from './audio.js?v=096a124';
-import {ARENA} from './arena.js?v=096a124';
-import {ads, note} from './ads.js?v=096a124';
+import {FISH, TUNING, SHORE_FISH, WILDLIFE, COMBAT, WRECK_SIZES, IRON, FORTS} from './config.js?v=5718818';
+import {SPECS} from './ships.js?v=5718818';
+import {WORLD, ISLANDS, SPOTS, WRECKS, SHOALS, shoalOn, START, HARBORS, TOWN_PIERS, PIER_LEN, zoneAt, stormDepth, pushOut, shoreDist, landDist, hullAground as hullAgroundW} from './world.js?v=5718818';
+import {G, ship, holdUsed, save, gain, lvl, putAboard, room, stat, shipTime, unload} from './state.js?v=5718818';
+import {W} from './weather.js?v=5718818';
+import {steering} from './input.js?v=5718818';
+import {toast, showZone} from './ui.js?v=5718818';
+import {refreshTrees, spawnWake, ICEBERGS} from './entities.js?v=5718818';
+import {LAIR_ROCKS} from './lair.js?v=5718818';
+import {startFish, stopFish} from './fishing.js?v=5718818';
+import {blessing, rowBoost, rowBurst, hasSail, catchRoll} from './crew.js?v=5718818';
+import {progress} from './quests.js?v=5718818';
+import {startSink} from './sinking.js?v=5718818';
+import {sfx} from './audio.js?v=5718818';
+import {ARENA} from './arena.js?v=5718818';
+import {ads, note} from './ads.js?v=5718818';
 
 // Hull gone: the boat goes down first (see sinking.js), then you wash up at Kallisto.
 export function sink(){
@@ -233,6 +233,8 @@ function docking(dt){
 // P50: every harbor has a glowing ring in the water just past the end of its pier. Sail into it and the dockhands bring you in.
 // It only works again once you've sailed out of it (so leaving the harbor doesn't pull you straight back in).
 // P65: the chart's video button: home at once
+// P140: fast travel between your cities (Kallisto included)
+document.addEventListener('fastto', ev => { if (G.sinking || !ev.detail) return; stopFish(); G.act = null; G.cruise = false; G.rowT = 0; moorAt(ev.detail); G.curZone = zoneAt(G.S.x, G.S.y); unload(); save(); });
 document.addEventListener('fasthome', () => { if (G.sinking) return; stopFish(); G.act = null; G.cruise = false; G.rowT = 0; moorAt(HARBORS[0]); G.curZone = zoneAt(G.S.x, G.S.y); unload(); save(); });
 // P104 (Nicholas): Settings, "Stuck?": the ship hops to clear water close to where she is, facing away from the land.
 // A sinking ship goes down as usual and is towed home (a revive is the video's job).

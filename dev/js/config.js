@@ -233,6 +233,14 @@ export const FORTS = {pirates:['Thasos', 'Kos'], // every city island except the
 // pirates, Caria to Sparta. on:false (or an empty list) is the v1.0 split again. Fortress levels, sites, towns and ports stay as in v1.0.
 export const SIDES = {on:true, moves:{Troy:'pirate', Samos:'pirate', Caria:'sparta'}};
 // P138: the war view on the chart (map.js, war.js). Its own strong colours, only for the chart: CITIES colours stay for the 3D world.
+// P140 (war patch step 2, prices agreed with Nicholas 10 Dec): your own cities. Found one at the harbor of an island whose fortress you
+// cleared (or a free port). It takes 2 hours, real time, also while the game is closed; a video takes 10 minutes off. A city pays every
+// hour, also offline, into its treasury, which holds at most 8 hours of pay. Collect it at any of your harbors; a video doubles it
+// (the extra at most 10,000). Each upgrade pays itself back in 5 to 10 hours of city time.
+export const CITY = {found:3000, step:1500, build:7200, base:300, hold:8*3600, videoMax:10000, travel:200, skip:600,
+  ups:{storage:{name:'Storage', what:'Warehouses for the island\'s harvest', per:120, cost:[600, 900, 1200]},
+       stores:{name:'Stores', what:'Shops and workshops along the quay', per:180, cost:[900, 1350, 1800]},
+       trade:{name:'Trade port', what:'A bigger quay: merchant ships come to trade', per:240, cost:[1200, 1800, 2400]}}};
 export const WAR_COLORS = {sparta:'#d62828', athens:'#1e6fe8', pirate:'#141216', you:'#1f9e3f', none:'#d48a2a', home:'#e3a21a'};
 
 // Trade goods: each harbor makes one cheaply and wants another. Buy low, sail, sell high.

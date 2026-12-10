@@ -1,36 +1,38 @@
 // Screen UI: top bar, messages, zone banner, harbor and settings sheets.
-import {TROPHIES, has as hasTrophy, cupSVG, trophyCount} from './trophies.js?v=096a124';
-import {comeBack, leave, load as netLoad, state as netState} from './online.js?v=096a124';
-import {SHIPS, FISH, TUNING, QUALITY, CREW, GOD_BLESSINGS, TIMBER, WAREHOUSE, OMENS} from './config.js?v=096a124';
-import {ZONES, MAP, ISLANDS, WORLD, CITIES, HARBORS, home, rival} from './world.js?v=096a124';
-import {showRewarded, ads, adPrivacy, CONSENT_TEST, consentTest} from './ads.js?v=096a124';
-import {APP, RELEASE, PUBLIC, G, shipName, ship, holdUsed, have, rank, save, saveSettings, resetSave, revealAll, lvl, pay, addMat, room, unload, used, capOf, LOADS, wareRoom, stat, gain} from './state.js?v=096a124';
-import {colorHeld, unlockColor, colorName} from './colors.js?v=096a124';
-import {CYCLE} from './daynight.js?v=096a124';
-import {applyQuality, project, view, CAM_ANGLES, saverOn} from './scene.js?v=096a124';
-import {swapBoat, refreshAllTrees} from './entities.js?v=096a124';
-import {setZoom} from './input.js?v=096a124';
-import {PAINTS, SAILS, GODS, SPECS} from './ships.js?v=096a124';
-import {tutHTML} from './tutorial.js?v=096a124';
-import {founded, blessing} from './crew.js?v=096a124';
-import {WHALE} from './wildlife.js?v=096a124';
-import {startStudy, startBuild, watchedVideo, checkYard, timeLeft, mmss} from './shipyard.js?v=096a124';
-import {board, active, accept, decline, drop, deliver, canDeliver, progress, pillText, goal, collect} from './quests.js?v=096a124';
-import {REQUESTS, GOALS, UPGRADES} from './config.js?v=096a124';
-import {effectText, buy} from './upgrades.js?v=096a124';
-import {fleetHTML} from './fleetpage.js?v=096a124';
-import {myLevel} from './levels.js?v=096a124';
-import {askName} from './naming.js?v=096a124';
-import {FLAG_COST, RENAME_COST, flagHeld, stockLeft, takeStock, restock} from './menus.js?v=096a124';
-import {GOOD_IC, WX_IC, harborHTML, bagHTML, councilHTML, repairCost, canBuyGood, tabs, tabBar, card, top, IC, sel, priceAt, catchValue, matPrice, matStep, goodPrice, goodSell} from './menus.js?v=096a124';
-import {GOODS, WAR} from './config.js?v=096a124';
-import {fly} from './fly.js?v=096a124';
-import {combatState} from './combat.js?v=096a124';
-import {launch, switchTo, hireCaptain, assignCaptain} from './fleet.js?v=096a124';
-import {RANKS} from './records.js?v=096a124';
-import {W, KINDS} from './weather.js?v=096a124';
-import {sfx, SND, STYLES, BATTLE, MIX, applyVolumes, playNow} from './audio.js?v=096a124';
-import {setTimeOfDay} from './daynight.js?v=096a124';
+import {TROPHIES, has as hasTrophy, cupSVG, trophyCount} from './trophies.js?v=5718818';
+import {comeBack, leave, load as netLoad, state as netState} from './online.js?v=5718818';
+import {SHIPS, FISH, TUNING, QUALITY, CREW, GOD_BLESSINGS, TIMBER, WAREHOUSE, OMENS} from './config.js?v=5718818';
+import {ZONES, MAP, ISLANDS, WORLD, CITIES, HARBORS, home, rival} from './world.js?v=5718818';
+import {showRewarded, ads, adPrivacy, CONSENT_TEST, consentTest} from './ads.js?v=5718818';
+import {APP, RELEASE, PUBLIC, G, shipName, ship, holdUsed, have, rank, save, saveSettings, resetSave, revealAll, lvl, pay, addMat, room, unload, used, capOf, LOADS, wareRoom, stat, gain} from './state.js?v=5718818';
+import {colorHeld, unlockColor, colorName} from './colors.js?v=5718818';
+import {CYCLE} from './daynight.js?v=5718818';
+import {applyQuality, project, view, CAM_ANGLES, saverOn} from './scene.js?v=5718818';
+import {swapBoat, refreshAllTrees} from './entities.js?v=5718818';
+import {setZoom} from './input.js?v=5718818';
+import {PAINTS, SAILS, GODS, SPECS} from './ships.js?v=5718818';
+import {tutHTML} from './tutorial.js?v=5718818';
+import {founded, blessing} from './crew.js?v=5718818';
+import {WHALE} from './wildlife.js?v=5718818';
+import {startStudy, startBuild, watchedVideo, checkYard, timeLeft, mmss} from './shipyard.js?v=5718818';
+import {board, active, accept, decline, drop, deliver, canDeliver, progress, pillText, goal, collect} from './quests.js?v=5718818';
+import {REQUESTS, GOALS, UPGRADES} from './config.js?v=5718818';
+import {effectText, buy} from './upgrades.js?v=5718818';
+import {fleetHTML} from './fleetpage.js?v=5718818';
+import {myLevel} from './levels.js?v=5718818';
+import {askName} from './naming.js?v=5718818';
+import {FLAG_COST, RENAME_COST, flagHeld, stockLeft, takeStock, restock} from './menus.js?v=5718818';
+import {GOOD_IC, WX_IC, harborHTML, bagHTML, councilHTML, repairCost, canBuyGood, tabs, tabBar, card, top, IC, sel, priceAt, catchValue, matPrice, matStep, goodPrice, goodSell} from './menus.js?v=5718818';
+import {GOODS, WAR} from './config.js?v=5718818';
+import {fly} from './fly.js?v=5718818';
+import {combatState} from './combat.js?v=5718818';
+import {launch, switchTo, hireCaptain, assignCaptain} from './fleet.js?v=5718818';
+import {found as foundCity, skipBuild, upgrade as cityUpgrade, collect as cityCollect, harborOf, homeBase, cityReady} from './cities.js?v=5718818';
+import {CITY} from './config.js?v=5718818';
+import {RANKS} from './records.js?v=5718818';
+import {W, KINDS} from './weather.js?v=5718818';
+import {sfx, SND, STYLES, BATTLE, MIX, applyVolumes, playNow} from './audio.js?v=5718818';
+import {setTimeOfDay} from './daynight.js?v=5718818';
 
 const $ = id => document.getElementById(id);
 
@@ -164,7 +166,7 @@ document.addEventListener('chapterdone', () => openSheet('end'));
 export function openSheet(name){ if (!sheet) sfx('open'); sheet = name; fromPause = false; if (name === 'settings') tabs.set = 'game'; if (name === 'inv' && tabs.inv === 'jobs') G.S.questNew = false; G.sheetOpen = true; G.portOpen = name === 'port'; G.dest = null; resetArmed = false; render(); sheetEl.hidden = false; }
 function closeSheet(){ if (sheet) sfx('close'); sheet = null; fromPause = false; G.paused = false; document.body.classList.remove('sheeton'); G.sheetOpen = false; G.portOpen = false; sheetEl.hidden = true; save(); document.dispatchEvent(new Event('sheetclosed')); }
 export function openPort(){
-  G.v = 0; tabs.port = (G.dock && G.dock.h && !G.dock.h.is.port) ? 'market' : 'yard'; // every visit opens on the first tab
+  G.v = 0; const dh = G.dock && G.dock.h; tabs.port = dh && !dh.is.port ? (cityReady(dh.is.name) || dh.landing ? 'city' : 'market') : 'yard'; /* P140: your city opens on its City page */ // every visit opens on the first tab
   openSheet('port'); save();
 }
 
@@ -384,6 +386,16 @@ sheetEl.addEventListener('click', e => {
   if (a === 'capgive'){ const t = +b.dataset.t, n = (S.idleCaps || [])[0]; if (n && assignCaptain(n, t)){ toast(`${n} sets out`, 3); document.dispatchEvent(new Event('fleetmoved')); } }
   if (a === 'rkwhere'){ tabs.rankWhere = b.dataset.v; netState.by = null; }
   if (a === 'rkcat'){ const i = RANKS.findIndex(r => r[0] === (tabs.rankBy || 'sunk')); tabs.rankBy = RANKS[(i + +b.dataset.d + RANKS.length) % RANKS.length][0]; }
+  // P140: your cities
+  if (a === 'cityfound' && G.dock && foundCity(G.dock.h)){ sfx('fanfare'); toast(`${G.dock.h.is.name}: the builders are at work`, 3.5); }
+  if (a === 'cityskip' && G.dock){ const n = G.dock.h.is.name; playVideo(() => { skipBuild(n); save(); render(); }); return; }
+  if (a === 'cityup' && G.dock && cityUpgrade(G.dock.h.is.name, b.dataset.k)){ sfx('hammer'); toast(`${CITY.ups[b.dataset.k].name} built`, 2.4); }
+  if (a === 'citycollect'){ const was = S.gold, p = cityCollect(false); if (p){ S.gold = was; sfx('coins'); fly(b, 'gold', IC.coin, coinsFor(p), was, was + p, `+${p}`); S.gold = was + p; } }
+  if (a === 'citycollect2'){ playVideo(() => { const was = S.gold, p = cityCollect(true); if (p){ sfx('coins'); toast(`Your cities paid ${p}`, 3); } save(); render(); }, 'This one doubles what your cities paid.', 'Doubled!'); return; }
+  if (a === 'citygo'){ const h = b.dataset.n === 'Kallisto' ? HARBORS[0] : harborOf(b.dataset.n); if (!h || combatState.threat) return;
+    const go = () => { closeSheet(); document.dispatchEvent(new CustomEvent('fastto', {detail:h})); };
+    if (b.dataset.by === 'video'){ playVideo(go, `This one takes you to ${b.dataset.n}.`, `${b.dataset.n}!`); return; }
+    if (S.gold < CITY.travel) return; S.gold -= CITY.travel; sfx('coins'); go(); return; }
   if (a === 'collect'){ sfx('coins'); fly(b, 'gold', IC.coin, coinsFor(S.purse), S.gold, S.gold + S.purse, `+${S.purse}`); S.gold += S.purse; S.purse = 0; }
   if (a === 'switch'){ const t = +b.dataset.t; if (switchTo(t)){ swapBoat(); sfx('dock'); toast(`Aboard ${shipName(t)}`, 2.4); } }
   // P83: a new name costs 1000 drachmae or a video. The money is only taken once she really gets a new name.

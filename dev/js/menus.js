@@ -1,19 +1,21 @@
 // The harbor and bag screens: tabs with drawn icons, picture cards, costs shown as coins and logs.
 // ui.js owns opening, closing and the button actions; this file only draws.
-import {SHIPS, FISH, TUNING, CREW, GOD_BLESSINGS, TIMBER, LINEN, BRONZE, REQUESTS, GOALS, STARTER_GOALS, UPGRADES, CAPTAIN, GOODS, TRADE, WAR, FREEPORT, CAMPS, PIRATE_PLANS, PLANS, WAREHOUSE, RAM, IRON, COLORS, POWER} from './config.js?v=096a124';
-import {ISLANDS, CITIES, HARBORS, rival} from './world.js?v=096a124';
-import {G, ship, holdUsed, lvl, rank, have, canPay, wareCap, room as roomFor, used as usedOf, capOf, shipName, RELEASE} from './state.js?v=096a124';
-import {fleetBody, pinCard} from './fleetpage.js?v=096a124';
-import {myLevel} from './levels.js?v=096a124';
-import {PAINTS, SAILS, GODS, SPECS} from './ships.js?v=096a124';
-import {founded, blessing, fighters, men, layout} from './crew.js?v=096a124';
-import {planClues, wanted} from './combat.js?v=096a124';
-import {piecesOf, studied, allPieces, timeLeft, mmss, span} from './shipyard.js?v=096a124';
-import {board, active, canDeliver, goal, claims} from './quests.js?v=096a124';
-import {costOf, effectText, maxOf, ramMat, ramDmg, upKeys, powerKeys, powerCd, powerR, powerSeek} from './upgrades.js?v=096a124';
-import {colorHeld, colorInfo} from './colors.js?v=096a124';
-import {shipPortrait} from './portrait.js?v=096a124';
-import {owned, cantSwitch, captainOf, clock, tripPay, captainCost} from './fleet.js?v=096a124';
+import {SHIPS, FISH, TUNING, CREW, GOD_BLESSINGS, TIMBER, LINEN, BRONZE, REQUESTS, GOALS, STARTER_GOALS, UPGRADES, CAPTAIN, GOODS, TRADE, WAR, FREEPORT, CAMPS, PIRATE_PLANS, PLANS, WAREHOUSE, RAM, IRON, COLORS, POWER} from './config.js?v=5718818';
+import {ISLANDS, CITIES, HARBORS, rival} from './world.js?v=5718818';
+import {G, ship, holdUsed, lvl, rank, have, canPay, wareCap, room as roomFor, used as usedOf, capOf, shipName, RELEASE} from './state.js?v=5718818';
+import {fleetBody, pinCard} from './fleetpage.js?v=5718818';
+import {myLevel} from './levels.js?v=5718818';
+import {PAINTS, SAILS, GODS, SPECS} from './ships.js?v=5718818';
+import {founded, blessing, fighters, men, layout} from './crew.js?v=5718818';
+import {planClues, wanted} from './combat.js?v=5718818';
+import {piecesOf, studied, allPieces, timeLeft, mmss, span} from './shipyard.js?v=5718818';
+import {board, active, canDeliver, goal, claims} from './quests.js?v=5718818';
+import {costOf, effectText, maxOf, ramMat, ramDmg, upKeys, powerKeys, powerCd, powerR, powerSeek} from './upgrades.js?v=5718818';
+import {colorHeld, colorInfo} from './colors.js?v=5718818';
+import {shipPortrait} from './portrait.js?v=5718818';
+import {owned, cantSwitch, captainOf, clock, tripPay, captainCost} from './fleet.js?v=5718818';
+import {cityOf, cityReady, buildLeft, foundCost, canFoundAt, upLevel, upCost, rateOf, cityRate, homeBase, yourHarbors, accrue, bank, full, hms, cityCount} from './cities.js?v=5718818';
+import {CITY} from './config.js?v=5718818';
 
 // P71: the flags of the two cities, on a pole: Athens' owl on cream, Sparta's lambda on red (the same flags their ships fly)
 export const cityFlag = c => { const A = c === 'athens', id = 'fl' + c, top = A ? '#fbf7ea' : '#c33a2e', low = A ? '#e4dcc4' : '#7f1d17', edge = A ? '#b8322a' : '#e6c27a';
@@ -279,12 +281,32 @@ export const woodPrice = h => h.free ? FREEPORT.wood : TIMBER.at[h.is.name] || T
 export const matPrice = (h, k) => k === 'wood' ? woodPrice(h) : k === 'linen' ? LINEN.at[h.is.name] || LINEN.price : k === 'iron' ? (h.free ? IRON.free : IRON.at[h.is.name] || null) : h.free ? BRONZE.free : BRONZE.at[h.is.name] || null;
 export const matStep = k => k === 'wood' ? 10 : 1; // wood is sold in bundles of 10
 export function harborHTML(h){
-  const home = h.is.port, list = home ? [['yard', 'Shipyard', IC.yard], ['market', 'Market', IC.market], ['jobs', 'Jobs', IC.jobs], ['ware', 'Warehouse', IC.hold], ['fleet', 'Fleet', IC.ship]] /* P137 (Nicholas): the Crew page is part of the Fleet page now */ // P63: Kallisto opens on the shipyard; P65: the warehouse has its own page
-    : h.free ? [['market', 'Market', IC.market], ['fleet', 'Fleet', IC.ship], ['dock', 'Dock', IC.dock]] : [['market', 'Market', IC.market], ['jobs', 'Jobs', IC.jobs], ['fleet', 'Fleet', IC.ship], ['dock', 'Dock', IC.dock]];
+  const home = h.is.port, mine = !home && cityReady(h.is.name), cityTab = ['city', home ? 'Cities' : 'City', IC.star];
+  const list = home ? [['yard', 'Shipyard', IC.yard], ['market', 'Market', IC.market], ['jobs', 'Jobs', IC.jobs], ['ware', 'Warehouse', IC.hold], ['fleet', 'Fleet', IC.ship], ...(cityCount() ? [cityTab] : [])] /* P137 (Nicholas): the Crew page is part of the Fleet page now */ // P63: Kallisto opens on the shipyard; P65: the warehouse has its own page
+    : mine ? [cityTab, ['yard', 'Shipyard', IC.yard], ['market', 'Market', IC.market], ['ware', 'Warehouse', IC.hold], ['fleet', 'Fleet', IC.ship]] /* P140: your city is a second Kallisto */
+    : h.landing ? [cityTab, ['market', 'Market', IC.market], ['dock', 'Dock', IC.dock]] /* P140: the landing at a fortress you hold, before its city is built */
+    : [...(h.free ? [['market', 'Market', IC.market], ['fleet', 'Fleet', IC.ship], ['dock', 'Dock', IC.dock]] : [['market', 'Market', IC.market], ['jobs', 'Jobs', IC.jobs], ['fleet', 'Fleet', IC.ship], ['dock', 'Dock', IC.dock]]), ...(canFoundAt(h) || cityOf(h.is.name) ? [cityTab] : [])];
   if (!list.some(([k]) => k === tabs.port)) tabs.port = list[0][0];
-  const t = tabs.port, body = t === 'jobs' ? jobsTab(h) : t === 'fleet' ? fleetBody() : t === 'yard' ? yardTab() : t === 'ware' ? wareTab() : t === 'dock' ? dockTab() : marketTab(h);
-  const sub = home ? 'Your home harbor' : h.free ? 'Your free port: cheaper goods, cheap timber, purple dye' : h.is.city ? `Flies the flag of ${CITIES[h.is.city].name}` : 'A free harbor: no city rules it';
+  const t = tabs.port, body = t === 'jobs' ? jobsTab(h) : t === 'fleet' ? fleetBody() : t === 'yard' ? yardTab() : t === 'ware' ? wareTab() : t === 'dock' ? dockTab() : t === 'city' ? cityTabHTML(h) : marketTab(h);
+  const sub = home ? 'Your home harbor' : mine ? 'Your city' : cityOf(h.is.name) ? 'Your city is being built' : h.landing && !canFoundAt(h) ? 'Your fortress' : canFoundAt(h) ? 'Yours: you can found a city here' : h.free ? 'Your free port: cheaper goods, cheap timber, purple dye' : h.is.city ? `Flies the flag of ${CITIES[h.is.city].name}` : 'A free harbor: no city rules it';
   return `<div class="mtop">${top(`${h.is.name}<small>${sub}</small>`, '<button class="btn gold" data-act="sail">Set sail</button>')}${res()}${tabBar(list, t, 'port')}</div><div class="mbody">${body}</div>`;
+}
+// ---- P140: your cities (war patch step 2) ----
+function cityTabHTML(h){
+  accrue(); const S = G.S, name = h.is.name, c = h.is.port ? null : cityOf(name), b = bank(), r = cityRate();
+  const treasury = r || b ? card('City treasuries', `<div class="line">${IC.coin}<div><b>${b} drachmae waiting</b><small>Your cities pay ${r} an hour, also while the game is closed. Each keeps at most ${CITY.hold/3600} hours of pay${full() ? ': <b class="bad">one is full, collect it</b>' : ''}.</small></div></div>
+    <div class="btnrow"><button class="btn gold" data-act="citycollect" ${b ? '' : 'disabled'}>Collect ${chip(IC.coin, '+' + b)}</button><button class="btn" data-act="citycollect2" ${b ? '' : 'disabled'}>${IC.play} Double it ${chip(IC.coin, '+' + (b + Math.min(b, CITY.videoMax)))}</button></div>`) : '';
+  let here = '';
+  if (!h.is.port && !c && canFoundAt(h)){ const cost = foundCost();
+    here = card(`Found a city on ${name}`, `<p class="note">The fortress is yours. Build a city here and it becomes a second Kallisto: shipyard, warehouse, fleet and market, and it pays you every hour.</p>
+      <div class="line">${IC.star}<div><b>${cost} drachmae · ${CITY.build/3600} hours to build</b><small>The builders keep working while the game is closed. Each city after this one costs ${CITY.step} more.</small></div></div>
+      <button class="btn gold wide" data-act="cityfound" ${S.gold >= cost ? '' : 'disabled'}>Found the city ${chip(IC.coin, cost)}</button>`); }
+  else if (c && !cityReady(name)) here = card(`Building ${name}`, `<div class="line">${IC.star}<div><b>Ready in ${hms(buildLeft(name))}</b><small>It keeps building while the game is closed.</small></div></div>
+      <button class="btn wide" data-act="cityskip">${IC.play} 10 minutes faster</button>`);
+  else if (c) here = card(`${name} · pays ${rateOf(name)} an hour`, Object.entries(CITY.ups).map(([k, u]) => { const l = upLevel(name, k), cost = upCost(name, k);
+      return `<div class="job"><span class="jic">${IC.star}</span><div><b>${u.name} · level ${l} of ${u.cost.length}</b><small>${u.what}. +${u.per} an hour each level.</small></div>${cost == null ? '<span class="good">Top level</span>' : `<button class="btn small gold" data-act="cityup" data-k="${k}" ${S.gold >= cost ? '' : 'disabled'}>+${u.per}/h ${chip(IC.coin, cost)}</button>`}</div>`; }).join(''));
+  const dest = yourHarbors().filter(o => o !== h), travel = (homeBase(h) && dest.length) ? card('Sail to your cities', dest.map(o => `<div class="job"><span class="jic">${IC.dock}</span><div><b>${o.is.port ? 'Kallisto' : o.is.name}</b><small>${o.is.port ? 'Your home harbor' : `Your city · ${rateOf(o.is.name)} an hour`}</small></div><div class="btnrow tight"><button class="btn small" data-act="citygo" data-n="${o.is.name}" data-by="video">${IC.play}</button><button class="btn small gold" data-act="citygo" data-n="${o.is.name}" ${S.gold >= CITY.travel ? '' : 'disabled'}>Go ${chip(IC.coin, CITY.travel)}</button></div></div>`).join('')) : '';
+  return here + treasury + travel || card('Your cities', '<p class="note">Clear a fortress and found a city at its harbor.</p>');
 }
 function marketTab(h){
   const S = G.S, val = catchValue(h);
