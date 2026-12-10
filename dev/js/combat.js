@@ -1,28 +1,28 @@
 // Ships at sea (raiders, merchants, navy patrols), arrows, the volley and raid buttons, and loot from sunk ships.
 // Crews shoot by themselves when in range. P65: the Shallows are safer, not safe: only small raiders sail there, and there are no big waves.
 // The witness rule: shooting a merchant or navy ship is a crime only if a navy ship sees it. Witnesses chase you until they lose you. No wanted level.
-import {COMBAT, ENEMIES, WITNESS, ISLES, RAM, FORTS, FREEPORT, TUNING, BOSS, FIRE_ARROWS, CAMPS, PIRATE_PLANS, SHIPS, ABILITIES, CAPTAIN, PLANS, FORT_LV, SHIP_LV, REVEAL, NAMED, FILL, LAIR_NEED} from './config.js?v=dd562bc';
-import {WORLD, RAIDERS, TRAFFIC, ISLANDS, CITIES, HOME, HARBORS, TOWN_PIERS, PIER_LEN, rival, zoneAt, waveAt, seaPose, pushOut, landDist, siteFor, hullAground} from './world.js?v=dd562bc';
-import {G, ship, holdUsed, save, gain, lvl, putAboard, room, rank, isExplored, reveal, stat, shipDeed} from './state.js?v=dd562bc';
-import {scene, screenToSea, setLair} from './scene.js?v=dd562bc';
-import {wreckModel} from './models.js?v=dd562bc';
-import {buildShip, animateShip, mesh, SPECS} from './ships.js?v=dd562bc';
-import {mergeStatic, freeModel} from './merge.js?v=dd562bc';
-import {LAIR, LAIR_ROCKS, updateLair} from './lair.js?v=dd562bc';
-import {award} from './trophies.js?v=dd562bc';
-import {makeFire, updateFire, burn} from './fire.js?v=dd562bc';
-import {blessing, fighters, hasSail} from './crew.js?v=dd562bc';
-import {progress, goal} from './quests.js?v=dd562bc';
-import {arrowK, ramDmg, powerCd, powerFlight, powerR, powerSeek, showerK, fireSecs} from './upgrades.js?v=dd562bc';
-import {rollColor, unlockColor, colorName} from './colors.js?v=dd562bc';
-import {toast, popLater} from './ui.js?v=dd562bc';
-import {sink, rowNow, ROW} from './player.js?v=dd562bc';
-import {sinkPose, startSink, updateSinking} from './sinking.js?v=dd562bc';
-import {TOD} from './daynight.js?v=dd562bc';
-import {buildFortress, buildCamp, FORT_GUNS} from './monuments.js?v=dd562bc';
-import {sfx} from './audio.js?v=dd562bc';
-import {myLevel} from './levels.js?v=dd562bc';
-import {isHeld, hold, revealArea} from './war.js?v=dd562bc';
+import {COMBAT, ENEMIES, WITNESS, ISLES, RAM, FORTS, FREEPORT, TUNING, BOSS, FIRE_ARROWS, CAMPS, PIRATE_PLANS, SHIPS, ABILITIES, CAPTAIN, PLANS, FORT_LV, SHIP_LV, REVEAL, NAMED, FILL, LAIR_NEED} from './config.js?v=096a124';
+import {WORLD, RAIDERS, TRAFFIC, ISLANDS, CITIES, HOME, HARBORS, TOWN_PIERS, PIER_LEN, rival, zoneAt, waveAt, seaPose, pushOut, landDist, siteFor, hullAground} from './world.js?v=096a124';
+import {G, ship, holdUsed, save, gain, lvl, putAboard, room, rank, isExplored, reveal, stat, shipDeed} from './state.js?v=096a124';
+import {scene, screenToSea, setLair} from './scene.js?v=096a124';
+import {wreckModel} from './models.js?v=096a124';
+import {buildShip, animateShip, mesh, SPECS} from './ships.js?v=096a124';
+import {mergeStatic, freeModel} from './merge.js?v=096a124';
+import {LAIR, LAIR_ROCKS, updateLair} from './lair.js?v=096a124';
+import {award} from './trophies.js?v=096a124';
+import {makeFire, updateFire, burn} from './fire.js?v=096a124';
+import {blessing, fighters, hasSail} from './crew.js?v=096a124';
+import {progress, goal} from './quests.js?v=096a124';
+import {arrowK, ramDmg, powerCd, powerFlight, powerR, powerSeek, showerK, fireSecs} from './upgrades.js?v=096a124';
+import {rollColor, unlockColor, colorName} from './colors.js?v=096a124';
+import {toast, popLater} from './ui.js?v=096a124';
+import {sink, rowNow, ROW} from './player.js?v=096a124';
+import {sinkPose, startSink, updateSinking} from './sinking.js?v=096a124';
+import {TOD} from './daynight.js?v=096a124';
+import {buildFortress, buildCamp, FORT_GUNS} from './monuments.js?v=096a124';
+import {sfx} from './audio.js?v=096a124';
+import {myLevel} from './levels.js?v=096a124';
+import {isHeld, hold, revealArea} from './war.js?v=096a124';
 
 const T = window.THREE;
 const $ = id => document.getElementById(id);
@@ -361,7 +361,7 @@ function steer(e, tx, ty, speed, dt){
   let moved = false;
   for (const turn of [0, .5, -.5, 1, -1, 1.6, -1.6]){
     const h = e.a + turn, nx = e.x + Math.cos(h)*e.v*dt, ny = e.y + Math.sin(h)*e.v*dt;
-    if (side(e) === 'merchant' || e.bandit || e.ally || smallRaider(e) || zoneAt(nx, ny) !== 0){ e.x = nx; e.y = ny; if (turn) e.a += Math.sign(turn)*Math.min(Math.abs(turn), e.spec.turn*1.2*dt); moved = true; break; }
+    if (side(e) === 'merchant' || e.bandit || e.ally || smallRaider(e) || provoked(e) || zoneAt(nx, ny) !== 0){ /* P139: an angry city's warships follow you into the Shallows */ e.x = nx; e.y = ny; if (turn) e.a += Math.sign(turn)*Math.min(Math.abs(turn), e.spec.turn*1.2*dt); moved = true; break; }
   }
   if (!moved) e.v *= .9;
   if (e.shx || e.shy){ const k = Math.exp(-dt*1.6); e.x += e.shx*dt; e.y += e.shy*dt; e.a += (e.spin || 0)*dt; e.shx *= k; e.shy *= k; e.spin = (e.spin || 0)*k; pushOut(e, e.spec.beam*.6, true);
@@ -378,7 +378,11 @@ function steer(e, tx, ty, speed, dt){
 // P65: the Shallows are only safe from big ships. Bandits and small raiders fight you there, but not right off the Kallisto pier.
 const smallRaider = e => side(e) === 'pirate' && e.spec.len <= 72;
 const homeWaters = () => Math.hypot(G.S.x - HOME.x, G.S.y - HOME.y) < 1200;
-const playerSafe = (e) => (zoneAt(G.S.x, G.S.y) === 0 && !(e && (e.bandit || (smallRaider(e) && !homeWaters())))) || G.sheetOpen || !!G.dock || !G.settings.dev.raiders || G.graceT > 0;
+// P139 (Nicholas: "the ships don't attack me, the fort does not shoot", in v1.0 too): Paros stands on the edge of the Shallows and
+// Naxos inside them, so a city you attacked from there could never hit back. The Shallows still keep you safe from anyone you haven't
+// provoked; a city fortress or warship you made angry (or whose waters you trespass in) fights you there too.
+const provoked = e => !!(e && e.city && (e.angry || e.trespass) && (e.fort || side(e) === 'navy'));
+const playerSafe = (e) => (zoneAt(G.S.x, G.S.y) === 0 && !(e && (e.bandit || provoked(e) || (smallRaider(e) && !homeWaters())))) || G.sheetOpen || !!G.dock || !G.settings.dev.raiders || G.graceT > 0;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 // Fighting: close in from the side, then keep moving. Every few seconds a ship picks a new move:

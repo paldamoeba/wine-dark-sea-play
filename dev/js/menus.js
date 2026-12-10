@@ -1,19 +1,19 @@
 // The harbor and bag screens: tabs with drawn icons, picture cards, costs shown as coins and logs.
 // ui.js owns opening, closing and the button actions; this file only draws.
-import {SHIPS, FISH, TUNING, CREW, GOD_BLESSINGS, TIMBER, LINEN, BRONZE, REQUESTS, GOALS, STARTER_GOALS, UPGRADES, CAPTAIN, GOODS, TRADE, WAR, FREEPORT, CAMPS, PIRATE_PLANS, PLANS, WAREHOUSE, RAM, IRON, COLORS, POWER} from './config.js?v=dd562bc';
-import {ISLANDS, CITIES, HARBORS, rival} from './world.js?v=dd562bc';
-import {G, ship, holdUsed, lvl, rank, have, canPay, wareCap, room as roomFor, used as usedOf, capOf, shipName, RELEASE} from './state.js?v=dd562bc';
-import {fleetBody, pinCard} from './fleetpage.js?v=dd562bc';
-import {myLevel} from './levels.js?v=dd562bc';
-import {PAINTS, SAILS, GODS, SPECS} from './ships.js?v=dd562bc';
-import {founded, blessing, fighters, men, layout} from './crew.js?v=dd562bc';
-import {planClues, wanted} from './combat.js?v=dd562bc';
-import {piecesOf, studied, allPieces, timeLeft, mmss, span} from './shipyard.js?v=dd562bc';
-import {board, active, canDeliver, goal, claims} from './quests.js?v=dd562bc';
-import {costOf, effectText, maxOf, ramMat, ramDmg, upKeys, powerKeys, powerCd, powerR, powerSeek} from './upgrades.js?v=dd562bc';
-import {colorHeld, colorInfo} from './colors.js?v=dd562bc';
-import {shipPortrait} from './portrait.js?v=dd562bc';
-import {owned, cantSwitch, captainOf, clock, tripPay, captainCost} from './fleet.js?v=dd562bc';
+import {SHIPS, FISH, TUNING, CREW, GOD_BLESSINGS, TIMBER, LINEN, BRONZE, REQUESTS, GOALS, STARTER_GOALS, UPGRADES, CAPTAIN, GOODS, TRADE, WAR, FREEPORT, CAMPS, PIRATE_PLANS, PLANS, WAREHOUSE, RAM, IRON, COLORS, POWER} from './config.js?v=096a124';
+import {ISLANDS, CITIES, HARBORS, rival} from './world.js?v=096a124';
+import {G, ship, holdUsed, lvl, rank, have, canPay, wareCap, room as roomFor, used as usedOf, capOf, shipName, RELEASE} from './state.js?v=096a124';
+import {fleetBody, pinCard} from './fleetpage.js?v=096a124';
+import {myLevel} from './levels.js?v=096a124';
+import {PAINTS, SAILS, GODS, SPECS} from './ships.js?v=096a124';
+import {founded, blessing, fighters, men, layout} from './crew.js?v=096a124';
+import {planClues, wanted} from './combat.js?v=096a124';
+import {piecesOf, studied, allPieces, timeLeft, mmss, span} from './shipyard.js?v=096a124';
+import {board, active, canDeliver, goal, claims} from './quests.js?v=096a124';
+import {costOf, effectText, maxOf, ramMat, ramDmg, upKeys, powerKeys, powerCd, powerR, powerSeek} from './upgrades.js?v=096a124';
+import {colorHeld, colorInfo} from './colors.js?v=096a124';
+import {shipPortrait} from './portrait.js?v=096a124';
+import {owned, cantSwitch, captainOf, clock, tripPay, captainCost} from './fleet.js?v=096a124';
 
 // P71: the flags of the two cities, on a pole: Athens' owl on cream, Sparta's lambda on red (the same flags their ships fly)
 export const cityFlag = c => { const A = c === 'athens', id = 'fl' + c, top = A ? '#fbf7ea' : '#c33a2e', low = A ? '#e4dcc4' : '#7f1d17', edge = A ? '#b8322a' : '#e6c27a';

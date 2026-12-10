@@ -2,17 +2,17 @@
 // Blender picture; it was a stone ring before). The marble Colossus stands astride the gate in the front breakwater, facing
 // the open sea, and you sail in between his legs. Inside, start the games: rounds of pirate champions, a prize for each round
 // won. The crowd on the walkways cheers.
-import {ISLANDS, landDist, ARENA_SPOT} from './world.js?v=dd562bc';
-import {G, save, ship} from './state.js?v=dd562bc';
-import {scene} from './scene.js?v=dd562bc';
-import {TORCH_ROOTS} from './ships.js?v=dd562bc';
-import {mergeStatic} from './merge.js?v=dd562bc';
-import {award, TROPHIES} from './trophies.js?v=dd562bc';
-import {spawnArena, clearArena, enemies, lobStone} from './combat.js?v=dd562bc';
-import {ENEMIES} from './config.js?v=dd562bc';
-import {toast} from './ui.js?v=dd562bc';
-import {sfx} from './audio.js?v=dd562bc';
-import {buildArena, frame, H, BW, BACK} from './arenabuild.js?v=dd562bc';
+import {ISLANDS, landDist, ARENA_SPOT} from './world.js?v=096a124';
+import {G, save, ship} from './state.js?v=096a124';
+import {scene} from './scene.js?v=096a124';
+import {TORCH_ROOTS} from './ships.js?v=096a124';
+import {mergeStatic} from './merge.js?v=096a124';
+import {award, TROPHIES} from './trophies.js?v=096a124';
+import {spawnArena, clearArena, enemies, lobStone} from './combat.js?v=096a124';
+import {ENEMIES} from './config.js?v=096a124';
+import {toast} from './ui.js?v=096a124';
+import {sfx} from './audio.js?v=096a124';
+import {buildArena, frame, H, BW, BACK} from './arenabuild.js?v=096a124';
 
 const T = window.THREE;
 const R = 780; // only picks the spot
