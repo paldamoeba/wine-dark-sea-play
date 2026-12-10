@@ -2,10 +2,10 @@
 // G.S.cities = {Paros:{ready:<epoch s>, lv:{storage, stores, trade}, t:<epoch s, paid up to>, bank:<drachmae waiting>}}
 // Found one at the harbor of an island you hold (a cleared fortress or a free port). It is built in real time, so it keeps going
 // while the game is closed; then it pays every hour into its treasury, at most CITY.hold seconds' worth, until you collect.
-import {CITY} from './config.js?v=5718818';
-import {G} from './state.js?v=5718818';
-import {HARBORS} from './world.js?v=5718818';
-import {isHeld} from './war.js?v=5718818';
+import {CITY, WAR3} from './config.js?v=71cfcd2';
+import {G} from './state.js?v=71cfcd2';
+import {HARBORS} from './world.js?v=71cfcd2';
+import {isHeld} from './war.js?v=71cfcd2';
 
 const now = () => Date.now()/1000;
 export const cities = () => G.S.cities || (G.S.cities = {});
@@ -13,7 +13,8 @@ export const cityOf = name => cities()[name] || null;
 export const cityReady = name => { const c = cityOf(name); return !!(c && now() >= c.ready); };
 export const buildLeft = name => { const c = cityOf(name); return c ? Math.max(0, c.ready - now()) : 0; };
 export const cityCount = () => Object.keys(cities()).length;
-export const foundCost = () => CITY.found + CITY.step*cityCount();
+// P141: a city you lost in a siege costs only WAR3.rebuild to build again (its upgrades are gone)
+export const foundCost = (name) => name && (G.S.lost || []).includes(name) ? WAR3.rebuild : CITY.found + CITY.step*cityCount();
 export const canFoundAt = h => !!(h && !h.is.port && isHeld(h.is.name) && !cityOf(h.is.name));
 export const upLevel = (name, k) => ((cityOf(name) || {}).lv || {})[k] || 0;
 export const upCost = (name, k) => CITY.ups[k].cost[upLevel(name, k)] ?? null; // null = top level
@@ -37,8 +38,8 @@ export const full = () => Object.keys(cities()).some(n => rateOf(n) && (cityOf(n
 export function collect(double){ accrue(); const b = bank(); if (!b) return 0; const pay = b + (double ? Math.min(b, CITY.videoMax) : 0);
   for (const c of Object.values(cities())) c.bank = 0; G.S.gold += pay; return pay; }
 
-export function found(h){ const cost = foundCost(); if (!canFoundAt(h) || G.S.gold < cost) return false;
-  G.S.gold -= cost; const t = now(); cities()[h.is.name] = {ready:t + CITY.build, lv:{}, t:t + CITY.build, bank:0, founded:t}; return true; }
+export function found(h){ const cost = foundCost(h && h.is.name); if (!canFoundAt(h) || G.S.gold < cost) return false;
+  G.S.gold -= cost; G.S.lost = (G.S.lost || []).filter(n => n !== h.is.name); const t = now(); cities()[h.is.name] = {ready:t + CITY.build, lv:{}, t:t + CITY.build, bank:0, founded:t}; return true; }
 export function skipBuild(name){ const c = cityOf(name); if (c && c.ready > now()){ c.ready = Math.max(now(), c.ready - CITY.skip); c.t = c.ready; } }
 export function upgrade(name, k){ accrue(); const cost = upCost(name, k); if (!cityReady(name) || cost == null || G.S.gold < cost) return false;
   G.S.gold -= cost; const c = cityOf(name); c.lv = {...(c.lv || {}), [k]:upLevel(name, k) + 1}; return true; }

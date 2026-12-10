@@ -2,9 +2,9 @@
 // Nicholas: "A fort you clear is yours: green on the war map at once. It pays nothing and cannot be attacked until you found a city
 // on it." The save keeps the islands whose fortress you cleared in S.held (a list of names; an old save simply has none). The
 // pirate free ports (S.freePorts, v1.0) count as yours too. Combat (combat.js holdFort) adds to the list; nothing takes from it yet.
-import {G} from './state.js?v=5718818';
-import {ISLANDS, WORLD, EXP_N, EXP_CELL} from './world.js?v=5718818';
-import {WAR_COLORS} from './config.js?v=5718818';
+import {G} from './state.js?v=71cfcd2';
+import {ISLANDS, WORLD, EXP_N, EXP_CELL} from './world.js?v=71cfcd2';
+import {WAR_COLORS} from './config.js?v=71cfcd2';
 
 export const WAR_COL = WAR_COLORS;
 export const heldNames = () => [...new Set([...(G.S.held || []), ...(G.S.freePorts || [])])];
@@ -48,5 +48,11 @@ export function revealArea(is){
       const i = row*EXP_N + col; if (!e[i] && ok((col + .5)*EXP_CELL, (row + .5)*EXP_CELL)){ e[i] = 1; changed = true; } }
   if (changed) G.exploredRev++;
   return changed; }
+// P141: the islands whose sea touches this island's sea (their cells share a border), for the war: who can attack whom
+const nb = new Map();
+export function neighbours(is){ if (nb.has(is)) return nb.get(is);
+  const seeds = warCells().map(c => c.is), out = seeds.filter(o => { if (o === is) return false; const mx = (is.x + o.x)/2, my = (is.y + o.y)/2, d = Math.hypot(mx - is.x, my - is.y);
+    return Math.hypot(is.x - o.x, is.y - o.y) < 9000 && seeds.every(k => k === is || k === o || Math.hypot(mx - k.x, my - k.y) > d*1.02); });
+  nb.set(is, out); return out; }
 // a short key of every cell's owner: when it changes, the chart paints its cells again
 export const ownersKey = () => warCells().map(c => ownerOf(c.is)[0]).join('');

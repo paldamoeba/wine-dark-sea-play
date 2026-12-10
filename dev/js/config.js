@@ -241,6 +241,12 @@ export const CITY = {found:3000, step:1500, build:7200, base:300, hold:8*3600, v
   ups:{storage:{name:'Storage', what:'Warehouses for the island\'s harvest', per:120, cost:[600, 900, 1200]},
        stores:{name:'Stores', what:'Shops and workshops along the quay', per:180, cost:[900, 1350, 1800]},
        trade:{name:'Trade port', what:'A bigger quay: merchant ships come to trade', per:240, cost:[1200, 1800, 2400]}}};
+// P141 (war patch step 3): the three sides fight each other while you play (never while the game is closed). Every few minutes one side
+// attacks an island next to its own; the side with fewer fortresses has the better odds, and a side never loses its last two. Sieges:
+// a side next to one of your cities may attack it; you get `siegeTime` seconds (of play) to sink the attackers. Council missions: a war
+// council asks you to knock down one enemy fortress; it then goes to them and pays by the fortress's level.
+export const WAR3 = {every:[240, 420], battle:120, odds:.4, minForts:2, siegeEvery:[900, 1500], siegeFirst:600, siegeTime:300, siegeShips:3, siegeWin:500,
+  mission:[1500, 3000, 6000], rebuild:1000, helpers:2};
 export const WAR_COLORS = {sparta:'#d62828', athens:'#1e6fe8', pirate:'#141216', you:'#1f9e3f', none:'#d48a2a', home:'#e3a21a'};
 
 // Trade goods: each harbor makes one cheaply and wants another. Buy low, sail, sell high.
@@ -254,7 +260,7 @@ export const GOODS = {
 };
 // War contracts from a city's fortress: sink its rival's warships, or knock down one of the rival's fortresses.
 // Hand in a finished contract at any fortress of the city that gave it.
-export const WAR = {offers:[{t:'sink', n:5, gold:300}, {t:'sink', n:15, gold:1200}, {t:'fort', n:1, gold:700}]};
+export const WAR = {offers:[{t:'sink', n:5, gold:300}, {t:'sink', n:15, gold:1200}, {t:'fort', n:1, gold:700}]}; // P141: the fort offer is now a council mission on one named fortress (WAR3.mission)
 // Free ports: a pirate fortress you take becomes yours. Its market sells goods cheaper, cheap timber and purple dye.
 export const FREEPORT = {goods:.6, wood:14, fish:1.2}; // wood: per 10
 export const TRADE = {makes:{Kallisto:'pottery', Chios:'wine', Crete:'oil', Milos:'obsidian', Naxos:'wine'},

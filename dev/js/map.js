@@ -1,18 +1,19 @@
 // The full chart: opens from the minimap. Drag to look around, pinch or scroll to zoom, tap to set a course.
 // Turned 45 degrees like the camera, so "up" on the chart is "up" on the screen.
-import {omen} from './omens.js?v=5718818';
-import {OMENS} from './config.js?v=5718818';
-import {WORLD, MAP, ISLANDS, WRECKS, HARBORS, EXP_N, STADION, CITIES, PIER_LEN, zoneAt, landDist, pushOut, PORTS} from './world.js?v=5718818';
-import {IC, matPrice, goodPrice, goodSell, canBuyGood, GOOD_IC} from './menus.js?v=5718818';
-import {GOODS} from './config.js?v=5718818';
-import {sfx} from './audio.js?v=5718818';
-import {playVideo, toast} from './ui.js?v=5718818';
-import {ARENA} from './arena.js?v=5718818';
-import {enemies, planReward, planSources, combatState, noGoZones, wanted} from './combat.js?v=5718818';
-import {siteLevel, standing, LEVEL_COLOR} from './levels.js?v=5718818';
-import {TREASURE_ISLES, chestReady} from './quests.js?v=5718818';
-import {G, ship, isExplored, reveal, save, saveSettings} from './state.js?v=5718818';
-import {WAR_COL, warOn, warCells, ownerOf, ownersKey} from './war.js?v=5718818';
+import {omen} from './omens.js?v=71cfcd2';
+import {OMENS} from './config.js?v=71cfcd2';
+import {WORLD, MAP, ISLANDS, WRECKS, HARBORS, EXP_N, STADION, CITIES, PIER_LEN, zoneAt, landDist, pushOut, PORTS} from './world.js?v=71cfcd2';
+import {IC, matPrice, goodPrice, goodSell, canBuyGood, GOOD_IC} from './menus.js?v=71cfcd2';
+import {GOODS} from './config.js?v=71cfcd2';
+import {sfx} from './audio.js?v=71cfcd2';
+import {playVideo, toast} from './ui.js?v=71cfcd2';
+import {ARENA} from './arena.js?v=71cfcd2';
+import {enemies, planReward, planSources, combatState, noGoZones, wanted, war3} from './combat.js?v=71cfcd2';
+import {siteLevel, standing, LEVEL_COLOR} from './levels.js?v=71cfcd2';
+import {TREASURE_ISLES, chestReady} from './quests.js?v=71cfcd2';
+import {G, ship, isExplored, reveal, save, saveSettings} from './state.js?v=71cfcd2';
+import {WAR_COL, warOn, warCells, ownerOf, ownersKey} from './war.js?v=71cfcd2';
+import {cityReady} from './cities.js?v=71cfcd2';
 
 const $ = id => document.getElementById(id);
 const el = $('mapView'), cv = $('mapCv'), main = cv.getContext('2d');
@@ -276,8 +277,14 @@ function drawMarks(pinned){
   for (const e of enemies){ if (!e.fort || !on(e.camp ? 'camps' : 'forts') || !isExplored(e.x, e.y)) continue; const [fx, fy] = toScreen(e.x, e.y);
     if (e.camp){ badge(fx, fy, 15, 'camp', '#b5552c', {dim:e.dead}); if (e.dead) crossOut(fx, fy, 15); else levelTag(fx, fy - 22, siteLevel(e)); if ((G.S.camps || []).includes(e.isle.name)) checkMark(fx + 12, fy + 11); continue; }
     const war = warOn(), col = war ? WAR_COL[ownerOf(e.isle)] : e.owner === 'you' ? OCHRE : e.city ? CITIES[e.city].color : '#3a2e2a'; badge(fx, fy, 15, null, col); c.save(); c.translate(fx, fy); c.scale(.92, .92); towerGlyph(0, 0, col, false); c.restore();
-    if (e.dead && !(war && e.held)) crossOut(fx, fy, 15); else if (!e.dead) levelTag(fx, fy - 22, siteLevel(e)); } /* P138: in the war view a fortress you hold is a green tower, not a ruin */
+    if (e.owner === 'you' && cityReady(e.isle.name)){ label('Your city', fx, fy + 27, '800 12px Nunito, sans-serif', '#1f7a35'); continue; } /* P140 */
+    if (e.dead && !(war && e.held)) crossOut(fx, fy, 15); else if (!e.dead && e.owner !== 'you') levelTag(fx, fy - 22, siteLevel(e)); } /* P138: in the war view a fortress you hold is a green tower, not a ruin */
   if (warOn()) for (const is of ISLANDS){ if (!is.capital || !isExplored(is.x, is.y)) continue; const [x, y] = toScreen(is.x, is.y), col = WAR_COL[ownerOf(is)]; badge(x, y, 16, null, col); crownGlyph(x, y + 1, col); }
+  // P141: a battle between two sides, a siege of your city, and your council mission's fortress
+  { const B = war3.battle; if (B && isExplored(B.is.x, B.is.y)){ const [x, y] = toScreen(B.is.x, B.is.y); badge(x, y - 30, 13, 'named', WAR_COL[B.a], {k:1.15}); label('Battle', x, y - 52, '800 12px Nunito, sans-serif', '#5a1e14'); } }
+  { const Sg = G.S.siege, is = Sg && ISLANDS.find(i => i.name === Sg.name); if (is){ const [x, y] = toScreen(is.x, is.y); c.save(); c.strokeStyle = '#c62f2f'; c.lineWidth = 3; c.setLineDash([7, 5]); c.beginPath(); c.arc(x, y, 34, 0, Math.PI*2); c.stroke(); c.restore();
+    label(`Siege · ${Math.floor(Sg.t/60)}:${String(Math.max(0, Math.floor(Sg.t % 60))).padStart(2, '0')}`, x, y - 44, '800 13px Nunito, sans-serif', '#b3261e'); } }
+  { const w = G.S.war, is = w && w.target && w.got < w.n && ISLANDS.find(i => i.name === w.target); if (is && is.fort){ const [x, y] = toScreen(is.fort.x, is.fort.y); pinMark(x, y); } }
   if (on('goals')) for (const f of pinned){ const [x, y] = f.named ? toScreen(f.home.x, f.home.y) : toScreen(f.x, f.y); pinMark(x, y); }
   // a good or material picked in the filter: only the harbors that deal in it, each with its price; the best price is green
   const known = HARBORS.filter(h => h.is.port || isExplored(h.dock.x, h.dock.y)), deals = priced ? known.map(h => [h, filterPrice(h, F)]).filter(([, p]) => p != null) : [], bestP = deals.length ? (F.startsWith('sell') ? Math.max : Math.min)(...deals.map(([, p]) => p)) : 0;

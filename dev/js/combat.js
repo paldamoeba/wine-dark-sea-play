@@ -1,28 +1,29 @@
 // Ships at sea (raiders, merchants, navy patrols), arrows, the volley and raid buttons, and loot from sunk ships.
 // Crews shoot by themselves when in range. P65: the Shallows are safer, not safe: only small raiders sail there, and there are no big waves.
 // The witness rule: shooting a merchant or navy ship is a crime only if a navy ship sees it. Witnesses chase you until they lose you. No wanted level.
-import {COMBAT, ENEMIES, WITNESS, ISLES, RAM, FORTS, FREEPORT, TUNING, BOSS, FIRE_ARROWS, CAMPS, PIRATE_PLANS, SHIPS, ABILITIES, CAPTAIN, PLANS, FORT_LV, SHIP_LV, REVEAL, NAMED, FILL, LAIR_NEED} from './config.js?v=5718818';
-import {WORLD, RAIDERS, TRAFFIC, ISLANDS, CITIES, HOME, HARBORS, TOWN_PIERS, PIER_LEN, rival, zoneAt, waveAt, seaPose, pushOut, landDist, siteFor, hullAground} from './world.js?v=5718818';
-import {G, ship, holdUsed, save, gain, lvl, putAboard, room, rank, isExplored, reveal, stat, shipDeed} from './state.js?v=5718818';
-import {scene, screenToSea, setLair} from './scene.js?v=5718818';
-import {wreckModel} from './models.js?v=5718818';
-import {buildShip, animateShip, mesh, SPECS} from './ships.js?v=5718818';
-import {mergeStatic, freeModel} from './merge.js?v=5718818';
-import {LAIR, LAIR_ROCKS, updateLair} from './lair.js?v=5718818';
-import {award} from './trophies.js?v=5718818';
-import {makeFire, updateFire, burn} from './fire.js?v=5718818';
-import {blessing, fighters, hasSail} from './crew.js?v=5718818';
-import {progress, goal} from './quests.js?v=5718818';
-import {arrowK, ramDmg, powerCd, powerFlight, powerR, powerSeek, showerK, fireSecs} from './upgrades.js?v=5718818';
-import {rollColor, unlockColor, colorName} from './colors.js?v=5718818';
-import {toast, popLater} from './ui.js?v=5718818';
-import {sink, rowNow, ROW} from './player.js?v=5718818';
-import {sinkPose, startSink, updateSinking} from './sinking.js?v=5718818';
-import {TOD} from './daynight.js?v=5718818';
-import {buildFortress, buildCamp, FORT_GUNS} from './monuments.js?v=5718818';
-import {sfx} from './audio.js?v=5718818';
-import {myLevel} from './levels.js?v=5718818';
-import {isHeld, hold, revealArea} from './war.js?v=5718818';
+import {COMBAT, ENEMIES, WITNESS, ISLES, RAM, FORTS, FREEPORT, TUNING, BOSS, FIRE_ARROWS, CAMPS, PIRATE_PLANS, SHIPS, ABILITIES, CAPTAIN, PLANS, FORT_LV, SHIP_LV, REVEAL, NAMED, FILL, LAIR_NEED} from './config.js?v=71cfcd2';
+import {WORLD, RAIDERS, TRAFFIC, ISLANDS, CITIES, HOME, HARBORS, TOWN_PIERS, PIER_LEN, rival, zoneAt, waveAt, seaPose, pushOut, landDist, siteFor, hullAground} from './world.js?v=71cfcd2';
+import {G, ship, holdUsed, save, gain, lvl, putAboard, room, rank, isExplored, reveal, stat, shipDeed} from './state.js?v=71cfcd2';
+import {scene, screenToSea, setLair} from './scene.js?v=71cfcd2';
+import {wreckModel} from './models.js?v=71cfcd2';
+import {buildShip, animateShip, mesh, SPECS} from './ships.js?v=71cfcd2';
+import {mergeStatic, freeModel} from './merge.js?v=71cfcd2';
+import {LAIR, LAIR_ROCKS, updateLair} from './lair.js?v=71cfcd2';
+import {award} from './trophies.js?v=71cfcd2';
+import {makeFire, updateFire, burn} from './fire.js?v=71cfcd2';
+import {blessing, fighters, hasSail} from './crew.js?v=71cfcd2';
+import {progress, goal} from './quests.js?v=71cfcd2';
+import {arrowK, ramDmg, powerCd, powerFlight, powerR, powerSeek, showerK, fireSecs} from './upgrades.js?v=71cfcd2';
+import {rollColor, unlockColor, colorName} from './colors.js?v=71cfcd2';
+import {toast, popLater} from './ui.js?v=71cfcd2';
+import {sink, rowNow, ROW} from './player.js?v=71cfcd2';
+import {sinkPose, startSink, updateSinking} from './sinking.js?v=71cfcd2';
+import {TOD} from './daynight.js?v=71cfcd2';
+import {buildFortress, buildCamp, FORT_GUNS} from './monuments.js?v=71cfcd2';
+import {sfx} from './audio.js?v=71cfcd2';
+import {myLevel} from './levels.js?v=71cfcd2';
+import {isHeld, hold, revealArea, ownerOf, neighbours} from './war.js?v=71cfcd2';
+import {WAR3} from './config.js?v=71cfcd2';
 
 const T = window.THREE;
 const $ = id => document.getElementById(id);
@@ -381,7 +382,7 @@ const homeWaters = () => Math.hypot(G.S.x - HOME.x, G.S.y - HOME.y) < 1200;
 // P139 (Nicholas: "the ships don't attack me, the fort does not shoot", in v1.0 too): Paros stands on the edge of the Shallows and
 // Naxos inside them, so a city you attacked from there could never hit back. The Shallows still keep you safe from anyone you haven't
 // provoked; a city fortress or warship you made angry (or whose waters you trespass in) fights you there too.
-const provoked = e => !!(e && e.city && (e.angry || e.trespass) && (e.fort || side(e) === 'navy'));
+const provoked = e => !!(e && ((e.siege && e.angry) || (e.city && (e.angry || e.trespass) && (e.fort || side(e) === 'navy')))); // P141: siege attackers too
 const playerSafe = (e) => (zoneAt(G.S.x, G.S.y) === 0 && !(e && (e.bandit || provoked(e) || (smallRaider(e) && !homeWaters())))) || G.sheetOpen || !!G.dock || !G.settings.dev.raiders || G.graceT > 0;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
@@ -492,7 +493,7 @@ function navy(e, dt){
   }
   const g = e.goal;
   if (g){
-    if (g.city === e.city || e.hull < e.spec.hull*.4 || e.stay > ISLES.raidStay){ e.goal = null; e.raidT = ISLES.raidEvery[0] + Math.random()*(ISLES.raidEvery[1] - ISLES.raidEvery[0]); return; }
+    if (!e.siege && (g.city === e.city || e.hull < e.spec.hull*.4 || e.stay > ISLES.raidStay)){ e.goal = null; e.raidT = ISLES.raidEvery[0] + Math.random()*(ISLES.raidEvery[1] - ISLES.raidEvery[0]); return; }
     const a = Math.atan2(e.y - g.y, e.x - g.x) + .25*e.orbit, R = g.r + 380 + e.ring; // circle the island offshore, with room to fight
     steer(e, g.x + Math.cos(a)*R, g.y + Math.sin(a)*R, e.spec.speed*.8, dt); e.mode = 'raid';
     if (dist(e, g) < R + 250) e.stay += dt;
@@ -740,7 +741,7 @@ function sinkEnemy(e, byPlayer){
   if (e.camp){ const S = G.S; if (byPlayer || !e.camp.back) S.camps = [...new Set([...(S.camps || []), e.isle.name])]; if (byPlayer) progress('camp', e.isle.name); if (e.camp.plans) givePiece(e.camp.plans, 'camp:' + e.isle.name); }
   if (e.boss){ shipDeed('Polycrates'); bossDown(e); }
   const w = G.S.war; let council = false; // a war contract from a fortress
-  if (byPlayer && w && w.got < w.n && e.city === w.foe && (w.t === 'fort' ? e.fort : side(e) === 'navy')){ w.got++; council = w.t === 'fort';
+  if (byPlayer && w && w.got < w.n && e.city === w.foe && (w.t === 'fort' ? e.fort && (!w.target || (e.isle && e.isle.name === w.target)) : side(e) === 'navy')){ w.got++; council = w.t === 'fort';
     setTimeout(() => toast(w.got >= w.n ? 'Contract done!' : `Contract: ${w.got} of ${w.n}`, 2.5), 1800); }
   // the other city pays a bounty for each enemy warship you sink
   if (byPlayer && side(e) === 'navy'){ const pay = rival(e.city); G.S.gold += ISLES.bounty; setTimeout(() => toast(`Bounty +${ISLES.bounty}`.replace('an Spartan', 'a Spartan'), 3.5), 3600); }
@@ -835,7 +836,7 @@ function ramHit(e, k){
 // new owner. Enemy fleets can take an island on their own only while its fortress lies in ruins.
 export const capture = {is:null, p:0, msg:'', to:null};
 function flip(is, c, byPlayer){
-  is.city = c; is.take = is.aiTake = 0;
+  is.city = c; is.take = is.aiTake = 0; if (G.S.warOwn) delete G.S.warOwn[is.name]; /* P141 */
   if (is.patrol) is.patrol.respawn = Math.min(is.patrol.respawn, ISLES.guardBack);
   const f = is.fort;
   if (f && f.owner !== 'pirate'){ f.owner = c; f.spec = fortSpec(c, f.tier); f.city = c; f.dead = false; f.sinkT = 0; f.hull = f.spec.hull*.5; f.angry = false; f.quiet = 0; buildEnemy(f);
@@ -1113,6 +1114,7 @@ export function updateCombat(dt){
   collide();
   witnesses(dt);
   updateIslands(dt);
+  warTick(dt); // P141
   updateFreePorts(dt);
   updateArrows(dt);
   updateStones(dt);
@@ -1188,3 +1190,83 @@ function waters(dt){
 // P139 (Nicholas: "ships don't attack me, the fort does not shoot"): the builder tools' "Raiders attack" switch off makes the whole sea
 // peaceful, and it is easy to forget. Say so when the game starts.
 setTimeout(() => { if (!G.settings.dev.raiders) toast('Builder tools: "Raiders attack" is off, so nobody fights you. Turn it on in Settings.', 7); }, 5000);
+
+// ---- P141 (war patch step 3): the sides fight each other, sieges of your cities, council missions ----
+const SIDE_NAME = {pirate:'The pirates', athens:'Athens', sparta:'Sparta'}, SIDES3 = ['athens', 'sparta', 'pirate'];
+const rnd = ([a, b]) => a + Math.random()*(b - a);
+const warIsles = () => ISLANDS.filter(is => is.fort && !is.camp && !is.capital);
+export const fortsOf = s => warIsles().filter(is => ownerOf(is) === s).length;
+// An island changes sides: its fortress stands again for the new owner (its old guard ships are gone). Kept in the save (S.warOwn).
+export function setOwner(is, s){
+  const f = is.fort;
+  if (s === 'pirate'){ is.townCity = is.city || is.townCity; is.city = null; is.pirate = true; } else { is.pirate = false; is.city = s; }
+  if (f){ Object.assign(f, {owner:s, city:s === 'pirate' ? null : s, spec:fortSpec(s, f.tier), dead:false, sinkT:0, angry:false, held:false, trespass:false, quiet:0}); f.hull = f.spec.hull; buildEnemy(f);
+    for (const g of f.guards){ g.dead = true; g.respawn = 1e9; if (g.obj) g.obj.visible = false; } }
+  if (is.patrol && !is.patrol.named){ is.patrol.dead = true; is.patrol.respawn = 1e9; }
+  is.take = is.aiTake = 0; enemies.forEach(o => { if (o.goal === is && !o.siege) o.goal = null; });
+  G.S.warOwn = {...(G.S.warOwn || {}), [is.name]:s};
+}
+for (const [n, s] of Object.entries(G.S.warOwn || {})){ const is = ISLANDS.find(i => i.name === n); if (is && SIDES3.includes(s) && !isHeld(n)) setOwner(is, s); }
+
+// a ship that joins a battle (siege attackers, or the ally's ships on a council mission)
+function warShip(kind, x, y, extra){ const base = ENEMIES[kind]; if (!base) return null;
+  const e = {kind, city:base.city || null, spec:base, x, y, home:{x, y}, a:Math.random()*6.28, v:0, hull:base.hull, cool:1, mode:'patrol', pa:0, dead:false, sinkY:0, respawn:1e9, obj:null, leg:1, wait:0,
+    angry:false, attacked:false, foe:null, lost:0, calm:0, lane:0, spd:1, orbit:Math.random() < .5 ? 1 : -1, ring:200 + Math.random()*140, tacT:0, ...extra};
+  pushOut(e, 120); buildEnemy(e); enemies.push(e); return e; }
+function dropShips(test){ for (let i = enemies.length - 1; i >= 0; i--) if (test(enemies[i])){ const e = enemies[i]; if (e.obj) scene.remove(e.obj); enemies.splice(i, 1); } }
+
+export const war3 = {next:rnd(WAR3.every), battle:null, siegeNext:WAR3.siegeFirst, spawned:false, warned:0};
+function startBattle(){
+  const pairs = [];
+  for (const is of warIsles()){ const b = ownerOf(is); if (!SIDES3.includes(b) || fortsOf(b) <= WAR3.minForts || (is.fort && is.fort.dead)) continue;
+    for (const o of neighbours(is)){ const a = ownerOf(o); if (SIDES3.includes(a) && a !== b) pairs.push({is, a, b}); } }
+  if (!pairs.length) return; const p = pairs[Math.floor(Math.random()*pairs.length)];
+  war3.battle = {...p, t:WAR3.battle}; if (dist(p.is, G.S) < 9000 || isExplored(p.is.x, p.is.y)) toast(`${SIDE_NAME[p.a]} attack${p.a === 'pirate' ? '' : 's'} ${p.is.name}`, 3.5); }
+function endBattle(){ const B = war3.battle; war3.battle = null; if (ownerOf(B.is) !== B.b) return; // it changed hands meanwhile
+  const fa = fortsOf(B.a), fb = fortsOf(B.b), p = Math.max(.2, Math.min(.8, .5 + WAR3.odds*(fb - fa)/Math.max(1, fa + fb))); // the weaker side has the better odds
+  const near = dist(B.is, G.S) < 9000 || isExplored(B.is.x, B.is.y);
+  if (Math.random() < p){ setOwner(B.is, B.a); if (near) toast(`${SIDE_NAME[B.a]} took ${B.is.name}`, 4); save(); }
+  else if (near) toast(`${B.is.name} held against ${SIDE_NAME[B.a].replace('The p', 'the p')}`, 3.5); }
+export const battleOdds = B => { const fa = fortsOf(B.a), fb = fortsOf(B.b); return Math.max(.2, Math.min(.8, .5 + WAR3.odds*(fb - fa)/Math.max(1, fa + fb))); };
+
+// sieges: one of your cities that borders another side
+function borderFoes(name){ const is = ISLANDS.find(i => i.name === name); return is ? [...new Set(neighbours(is).map(ownerOf).filter(s => SIDES3.includes(s)))] : []; }
+function startSiege(){
+  const ready = Object.keys(G.S.cities || {}).filter(n => cityReadyNow(n) && borderFoes(n).length); if (!ready.length) return;
+  const name = ready[Math.floor(Math.random()*ready.length)], foes = borderFoes(name), a = foes[Math.floor(Math.random()*foes.length)];
+  G.S.siege = {name, a, t:WAR3.siegeTime}; war3.spawned = false; war3.warned = WAR3.siegeTime; sfx('horn');
+  toast(`${SIDE_NAME[a]} attack${a === 'pirate' ? '' : 's'} your city of ${name}! Sail there to defend it: ${Math.round(WAR3.siegeTime/60)} minutes`, 6); save(); }
+const cityReadyNow = n => { const c = (G.S.cities || {})[n]; return !!(c && Date.now()/1000 >= c.ready); };
+function spawnSiege(){ const S = G.S.siege, is = ISLANDS.find(i => i.name === S.name); if (!is) { G.S.siege = null; return; }
+  const kinds = S.a === 'pirate' ? ['galley', 'skiff', 'galley'] : [S.a, S.a, S.a];
+  kinds.slice(0, WAR3.siegeShips).forEach((k, i) => { const ang = i*2.1 + Math.random(), R = is.r + 520; warShip(k, is.x + Math.cos(ang)*R, is.y + Math.sin(ang)*R, {siege:true, goal:is, stay:0}); });
+  war3.spawned = true; }
+function endSiege(won){ const S = G.S.siege; G.S.siege = null; dropShips(e => e.siege && (won || true));
+  if (won){ G.S.gold += WAR3.siegeWin; sfx('fanfare'); toast(`The siege of ${S.name} is broken! +${WAR3.siegeWin}`, 5); save(); return; }
+  const is = ISLANDS.find(i => i.name === S.name); delete (G.S.cities || {})[S.name];
+  G.S.held = (G.S.held || []).filter(n => n !== S.name); G.S.freePorts = (G.S.freePorts || []).filter(n => n !== S.name); G.S.lost = [...new Set([...(G.S.lost || []), S.name])];
+  if (is){ if (is.fort) is.fort.owner = null; setOwner(is, S.a); }
+  sfx('horn'); toast(`${S.name} has fallen to ${SIDE_NAME[S.a].replace('The p', 'the p')}. Its upgrades are lost. Take it back to rebuild it.`, 6); save(); }
+function warTick(dt){
+  if (G.sinking || G.arenaOn) return;
+  if (war3.battle){ war3.battle.t -= dt; if (war3.battle.t <= 0) endBattle(); }
+  else if ((war3.next -= dt) <= 0){ war3.next = rnd(WAR3.every); startBattle(); }
+  const S = G.S.siege;
+  if (S){ if (!war3.spawned) spawnSiege(); if (!G.S.siege) return;
+    const ships = enemies.filter(e => e.siege);
+    for (const e of ships) if (!e.dead && dist(e, G.S) < e.spec.sight + 300) e.angry = true; // close by, they fight you
+    if (ships.length && ships.every(e => e.dead)) return endSiege(true);
+    S.t -= dt; const left = Math.ceil(S.t);
+    for (const w of [240, 120, 60, 30]) if (war3.warned > w && left <= w){ war3.warned = w; toast(`${S.name} is under siege: ${w >= 60 ? w/60 + ' min' : w + ' s'} left`, 3.5); }
+    if (S.t <= 0) endSiege(false); }
+  else if (Object.keys(G.S.cities || {}).length && (war3.siegeNext -= dt) <= 0){ war3.siegeNext = rnd(WAR3.siegeEvery); startSiege(); }
+}
+
+// council missions: the war council of city c asks you to knock down one fortress of its rival, the nearest standing one
+export function missionFor(c, from){ const foe = rival(c), list = warIsles().filter(is => ownerOf(is) === foe && is.fort && !is.fort.dead);
+  if (!list.length) return null; const is = list.reduce((b, o) => dist(o, from) < dist(b, from) ? o : b);
+  return {t:'fort', n:1, target:is.name, gold:WAR3.mission[Math.max(0, Math.min(2, (is.fort.tier || 1) - 1))], foe}; }
+// the ally's ships are already fighting there when you take the mission
+export function missionHelpers(w){ dropShips(e => e.helper); const is = w && ISLANDS.find(i => i.name === w.target); if (!is) return;
+  for (let i = 0; i < WAR3.helpers; i++){ const ang = Math.random()*6.28, R = is.r + 700; warShip(w.city, is.x + Math.cos(ang)*R, is.y + Math.sin(ang)*R, {helper:true, goal:is, stay:0}); } }
+export const warTest = {startBattle, endBattle, startSiege, endSiege, spawnSiege, warTick}; // for checks in a test page

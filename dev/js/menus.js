@@ -1,21 +1,22 @@
 // The harbor and bag screens: tabs with drawn icons, picture cards, costs shown as coins and logs.
 // ui.js owns opening, closing and the button actions; this file only draws.
-import {SHIPS, FISH, TUNING, CREW, GOD_BLESSINGS, TIMBER, LINEN, BRONZE, REQUESTS, GOALS, STARTER_GOALS, UPGRADES, CAPTAIN, GOODS, TRADE, WAR, FREEPORT, CAMPS, PIRATE_PLANS, PLANS, WAREHOUSE, RAM, IRON, COLORS, POWER} from './config.js?v=5718818';
-import {ISLANDS, CITIES, HARBORS, rival} from './world.js?v=5718818';
-import {G, ship, holdUsed, lvl, rank, have, canPay, wareCap, room as roomFor, used as usedOf, capOf, shipName, RELEASE} from './state.js?v=5718818';
-import {fleetBody, pinCard} from './fleetpage.js?v=5718818';
-import {myLevel} from './levels.js?v=5718818';
-import {PAINTS, SAILS, GODS, SPECS} from './ships.js?v=5718818';
-import {founded, blessing, fighters, men, layout} from './crew.js?v=5718818';
-import {planClues, wanted} from './combat.js?v=5718818';
-import {piecesOf, studied, allPieces, timeLeft, mmss, span} from './shipyard.js?v=5718818';
-import {board, active, canDeliver, goal, claims} from './quests.js?v=5718818';
-import {costOf, effectText, maxOf, ramMat, ramDmg, upKeys, powerKeys, powerCd, powerR, powerSeek} from './upgrades.js?v=5718818';
-import {colorHeld, colorInfo} from './colors.js?v=5718818';
-import {shipPortrait} from './portrait.js?v=5718818';
-import {owned, cantSwitch, captainOf, clock, tripPay, captainCost} from './fleet.js?v=5718818';
-import {cityOf, cityReady, buildLeft, foundCost, canFoundAt, upLevel, upCost, rateOf, cityRate, homeBase, yourHarbors, accrue, bank, full, hms, cityCount} from './cities.js?v=5718818';
-import {CITY} from './config.js?v=5718818';
+import {SHIPS, FISH, TUNING, CREW, GOD_BLESSINGS, TIMBER, LINEN, BRONZE, REQUESTS, GOALS, STARTER_GOALS, UPGRADES, CAPTAIN, GOODS, TRADE, WAR, FREEPORT, CAMPS, PIRATE_PLANS, PLANS, WAREHOUSE, RAM, IRON, COLORS, POWER} from './config.js?v=71cfcd2';
+import {ISLANDS, CITIES, HARBORS, rival} from './world.js?v=71cfcd2';
+import {G, ship, holdUsed, lvl, rank, have, canPay, wareCap, room as roomFor, used as usedOf, capOf, shipName, RELEASE} from './state.js?v=71cfcd2';
+import {fleetBody, pinCard} from './fleetpage.js?v=71cfcd2';
+import {myLevel} from './levels.js?v=71cfcd2';
+import {PAINTS, SAILS, GODS, SPECS} from './ships.js?v=71cfcd2';
+import {founded, blessing, fighters, men, layout} from './crew.js?v=71cfcd2';
+import {planClues, wanted, missionFor} from './combat.js?v=71cfcd2';
+import {piecesOf, studied, allPieces, timeLeft, mmss, span} from './shipyard.js?v=71cfcd2';
+import {board, active, canDeliver, goal, claims} from './quests.js?v=71cfcd2';
+import {costOf, effectText, maxOf, ramMat, ramDmg, upKeys, powerKeys, powerCd, powerR, powerSeek} from './upgrades.js?v=71cfcd2';
+import {colorHeld, colorInfo} from './colors.js?v=71cfcd2';
+import {shipPortrait} from './portrait.js?v=71cfcd2';
+import {owned, cantSwitch, captainOf, clock, tripPay, captainCost} from './fleet.js?v=71cfcd2';
+import {cityOf, cityReady, buildLeft, foundCost, canFoundAt, upLevel, upCost, rateOf, cityRate, homeBase, yourHarbors, accrue, bank, full, hms, cityCount} from './cities.js?v=71cfcd2';
+import {CITY} from './config.js?v=71cfcd2';
+import {isHeld} from './war.js?v=71cfcd2';
 
 // P71: the flags of the two cities, on a pole: Athens' owl on cream, Sparta's lambda on red (the same flags their ships fly)
 export const cityFlag = c => { const A = c === 'athens', id = 'fl' + c, top = A ? '#fbf7ea' : '#c33a2e', low = A ? '#e4dcc4' : '#7f1d17', edge = A ? '#b8322a' : '#e6c27a';
@@ -284,22 +285,28 @@ export function harborHTML(h){
   const home = h.is.port, mine = !home && cityReady(h.is.name), cityTab = ['city', home ? 'Cities' : 'City', IC.star];
   const list = home ? [['yard', 'Shipyard', IC.yard], ['market', 'Market', IC.market], ['jobs', 'Jobs', IC.jobs], ['ware', 'Warehouse', IC.hold], ['fleet', 'Fleet', IC.ship], ...(cityCount() ? [cityTab] : [])] /* P137 (Nicholas): the Crew page is part of the Fleet page now */ // P63: Kallisto opens on the shipyard; P65: the warehouse has its own page
     : mine ? [cityTab, ['yard', 'Shipyard', IC.yard], ['market', 'Market', IC.market], ['ware', 'Warehouse', IC.hold], ['fleet', 'Fleet', IC.ship]] /* P140: your city is a second Kallisto */
-    : h.landing ? [cityTab, ['market', 'Market', IC.market], ['dock', 'Dock', IC.dock]] /* P140: the landing at a fortress you hold, before its city is built */
+    : h.landing && isHeld(h.is.name) ? [cityTab, ['market', 'Market', IC.market], ['dock', 'Dock', IC.dock]] /* P140: the landing at a fortress you hold, before its city is built */
+    : h.landing ? [['market', 'Market', IC.market], ['dock', 'Dock', IC.dock]]
     : [...(h.free ? [['market', 'Market', IC.market], ['fleet', 'Fleet', IC.ship], ['dock', 'Dock', IC.dock]] : [['market', 'Market', IC.market], ['jobs', 'Jobs', IC.jobs], ['fleet', 'Fleet', IC.ship], ['dock', 'Dock', IC.dock]]), ...(canFoundAt(h) || cityOf(h.is.name) ? [cityTab] : [])];
   if (!list.some(([k]) => k === tabs.port)) tabs.port = list[0][0];
   const t = tabs.port, body = t === 'jobs' ? jobsTab(h) : t === 'fleet' ? fleetBody() : t === 'yard' ? yardTab() : t === 'ware' ? wareTab() : t === 'dock' ? dockTab() : t === 'city' ? cityTabHTML(h) : marketTab(h);
-  const sub = home ? 'Your home harbor' : mine ? 'Your city' : cityOf(h.is.name) ? 'Your city is being built' : h.landing && !canFoundAt(h) ? 'Your fortress' : canFoundAt(h) ? 'Yours: you can found a city here' : h.free ? 'Your free port: cheaper goods, cheap timber, purple dye' : h.is.city ? `Flies the flag of ${CITIES[h.is.city].name}` : 'A free harbor: no city rules it';
+  const sub = home ? 'Your home harbor' : mine ? 'Your city' : cityOf(h.is.name) ? 'Your city is being built' : h.landing && isHeld(h.is.name) && !canFoundAt(h) ? 'Your fortress' : h.landing && !h.is.city && !h.is.pirate ? 'A landing' : canFoundAt(h) ? 'Yours: you can found a city here' : h.free ? 'Your free port: cheaper goods, cheap timber, purple dye' : h.is.city ? `Flies the flag of ${CITIES[h.is.city].name}` : 'A free harbor: no city rules it';
   return `<div class="mtop">${top(`${h.is.name}<small>${sub}</small>`, '<button class="btn gold" data-act="sail">Set sail</button>')}${res()}${tabBar(list, t, 'port')}</div><div class="mbody">${body}</div>`;
 }
 // ---- P140: your cities (war patch step 2) ----
+// "While you were away": what each city paid, opened when the game starts after 10 minutes or more away
+export function awayHTML(sec){ accrue(); const b = bank(), h = Math.floor(sec/3600), m = Math.floor(sec % 3600/60);
+  const rows = Object.entries(G.S.cities || {}).filter(([, c]) => (c.bank || 0) >= 1).map(([n, c]) => `<div class="job"><span class="jic">${IC.star}</span><div><b>${n}</b><small>${rateOf(n)} an hour${(c.bank || 0) >= rateOf(n)*CITY.hold/3600 - 1 ? ' · <b class="bad">treasury full</b>' : ''}</small></div><span class="reward">${chip(IC.coin, '+' + Math.floor(c.bank))}</span></div>`).join('');
+  return `<div class="mtop">${top(`While you were away<small>Gone ${h ? h + ' h ' : ''}${m} min · your cities kept working</small>`)}</div><div class="mbody">${card('Your cities paid', rows + `<div class="line">${IC.coin}<div><b>${b} drachmae in all</b><small>Each city keeps at most ${CITY.hold/3600} hours of pay.</small></div></div>
+    <div class="btnrow"><button class="btn gold" data-act="citycollect" ${b ? '' : 'disabled'}>Collect ${chip(IC.coin, '+' + b)}</button><button class="btn" data-act="citycollect2" ${b ? '' : 'disabled'}>${IC.play} Double it ${chip(IC.coin, '+' + (b + Math.min(b, CITY.videoMax)))}</button></div>`)}</div>`; }
 function cityTabHTML(h){
   accrue(); const S = G.S, name = h.is.name, c = h.is.port ? null : cityOf(name), b = bank(), r = cityRate();
   const treasury = r || b ? card('City treasuries', `<div class="line">${IC.coin}<div><b>${b} drachmae waiting</b><small>Your cities pay ${r} an hour, also while the game is closed. Each keeps at most ${CITY.hold/3600} hours of pay${full() ? ': <b class="bad">one is full, collect it</b>' : ''}.</small></div></div>
     <div class="btnrow"><button class="btn gold" data-act="citycollect" ${b ? '' : 'disabled'}>Collect ${chip(IC.coin, '+' + b)}</button><button class="btn" data-act="citycollect2" ${b ? '' : 'disabled'}>${IC.play} Double it ${chip(IC.coin, '+' + (b + Math.min(b, CITY.videoMax)))}</button></div>`) : '';
   let here = '';
-  if (!h.is.port && !c && canFoundAt(h)){ const cost = foundCost();
+  if (!h.is.port && !c && canFoundAt(h)){ const cost = foundCost(name), again = (S.lost || []).includes(name);
     here = card(`Found a city on ${name}`, `<p class="note">The fortress is yours. Build a city here and it becomes a second Kallisto: shipyard, warehouse, fleet and market, and it pays you every hour.</p>
-      <div class="line">${IC.star}<div><b>${cost} drachmae · ${CITY.build/3600} hours to build</b><small>The builders keep working while the game is closed. Each city after this one costs ${CITY.step} more.</small></div></div>
+      <div class="line">${IC.star}<div><b>${cost} drachmae · ${CITY.build/3600} hours to build</b><small>${again ? 'You lost it in a siege: rebuilding costs less, but its upgrades are gone.' : `The builders keep working while the game is closed. Each city after this one costs ${CITY.step} more.`}</small></div></div>
       <button class="btn gold wide" data-act="cityfound" ${S.gold >= cost ? '' : 'disabled'}>Found the city ${chip(IC.coin, cost)}</button>`); }
   else if (c && !cityReady(name)) here = card(`Building ${name}`, `<div class="line">${IC.star}<div><b>Ready in ${hms(buildLeft(name))}</b><small>It keeps building while the game is closed.</small></div></div>
       <button class="btn wide" data-act="cityskip">${IC.play} 10 minutes faster</button>`);
@@ -484,7 +491,7 @@ export function crewCards(home){
 
 // ---- the war council at a friendly city's fortress ----
 const adjOf = c => c === 'athens' ? 'Athenian' : 'Spartan';
-const warText = o => o.t === 'fort' ? `Knock down ${o.n > 1 ? o.n + ' ' : 'an '}${adjOf(o.foe)} fortress${o.n > 1 ? 'es' : ''}`.replace('an Spartan', 'a Spartan') : `Sink ${o.n} ${adjOf(o.foe)} warships`;
+const warText = o => o.t === 'fort' && o.target ? `Knock down the ${adjOf(o.foe)} fortress at ${o.target}` : o.t === 'fort' ? `Knock down ${o.n > 1 ? o.n + ' ' : 'an '}${adjOf(o.foe)} fortress${o.n > 1 ? 'es' : ''}`.replace('an Spartan', 'a Spartan') : `Sink ${o.n} ${adjOf(o.foe)} warships`;
 export function councilHTML(f){
   const S = G.S, c = f.city, foe = rival(c), w = S.war;
   let body;
@@ -492,7 +499,7 @@ export function councilHTML(f){
     body = card('Your war contract', `<div class="job ${done ? 'ready' : ''}"><span class="jic">${cityFlag(w.city)}</span><div><b>${warText(w)}</b><small>For ${CITIES[w.city].name} · ${Math.min(w.got, w.n)} of ${w.n}</small>${bar(w.got/w.n)}</div>
       <div class="btnrow tight">${done && here ? `<button class="btn gold" data-act="warclaim">Claim ${chip(IC.coin, '+' + w.gold)}</button>` : `<span class="reward">${chip(IC.coin, '+' + w.gold)}</span><button class="btn ghostdark" data-act="wardrop">Drop</button>`}</div></div>
       ${done && !here ? `<p class="note">Hand it in at any ${adjOf(w.city)} fortress.</p>` : !done ? `<p class="note">Warships of ${CITIES[w.foe].name} sail around their islands. Guard ships at fortresses count too.</p>` : ''}`, done ? 'donecard' : ''); }
-  else body = card(`Contracts from ${CITIES[c].name}`, WAR.offers.map((o, i) => `<div class="job"><span class="jic">${cityFlag(c)}</span><div><b>${warText({...o, foe})}</b><small>The ${adjOf(c)} commander pays when it's done.</small><span class="reward">${chip(IC.coin, '+' + o.gold)}</span></div>
+  else body = card(`Contracts from ${CITIES[c].name}`, WAR.offers.map(o0 => o0.t === 'fort' ? missionFor(c, f) : o0).map((o, i) => !o ? '' : `<div class="job"><span class="jic">${cityFlag(c)}</span><div><b>${warText({...o, foe})}</b><small>${o.target ? `Council mission. Our fleet is already fighting there. Win, and the fortress is ours.` : `The ${adjOf(c)} commander pays when it's done.`}</small><span class="reward">${chip(IC.coin, '+' + o.gold)}</span></div>
       <button class="btn gold" data-act="wartake" data-i="${i}">Take</button></div>`).join('') + '<p class="note">One war contract at a time. Sinking their ships makes that city hunt you, so watch out.</p>');
   const held = k => ISLANDS.filter(i => i.city === k).length;
   return `<div class="mtop">${top(`${f.isle.name}<small>${CITIES[c].name}'s fortress</small>`)}</div><div class="mbody">${body}

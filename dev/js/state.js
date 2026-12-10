@@ -1,7 +1,7 @@
 // Everything that changes while playing, plus saving and loading.
-import {SHIPS, TUNING, SAVE_VERSION, SAVE_KEY, OLD_SAVE_KEYS, SETTINGS_KEY, UPGRADES, FISH, GOODS, WAREHOUSE, REVEAL} from './config.js?v=5718818';
-import {START, HOME, MAP, ISLANDS, SPOTS, WRECKS, EXP_N, EXP_CELL, SIDES_KEY, sidesFrom} from './world.js?v=5718818';
-import {sfx} from './audio.js?v=5718818';
+import {SHIPS, TUNING, SAVE_VERSION, SAVE_KEY, OLD_SAVE_KEYS, SETTINGS_KEY, UPGRADES, FISH, GOODS, WAREHOUSE, REVEAL} from './config.js?v=71cfcd2';
+import {START, HOME, MAP, ISLANDS, SPOTS, WRECKS, EXP_N, EXP_CELL, SIDES_KEY, sidesFrom} from './world.js?v=71cfcd2';
+import {sfx} from './audio.js?v=71cfcd2';
 
 // G = the live game. G.S is the part that gets saved.
 export const G = {
