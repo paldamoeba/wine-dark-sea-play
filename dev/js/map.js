@@ -1,19 +1,19 @@
 // The full chart: opens from the minimap. Drag to look around, pinch or scroll to zoom, tap to set a course.
 // Turned 45 degrees like the camera, so "up" on the chart is "up" on the screen.
-import {omen} from './omens.js?v=71cfcd2';
-import {OMENS} from './config.js?v=71cfcd2';
-import {WORLD, MAP, ISLANDS, WRECKS, HARBORS, EXP_N, STADION, CITIES, PIER_LEN, zoneAt, landDist, pushOut, PORTS} from './world.js?v=71cfcd2';
-import {IC, matPrice, goodPrice, goodSell, canBuyGood, GOOD_IC} from './menus.js?v=71cfcd2';
-import {GOODS} from './config.js?v=71cfcd2';
-import {sfx} from './audio.js?v=71cfcd2';
-import {playVideo, toast} from './ui.js?v=71cfcd2';
-import {ARENA} from './arena.js?v=71cfcd2';
-import {enemies, planReward, planSources, combatState, noGoZones, wanted, war3} from './combat.js?v=71cfcd2';
-import {siteLevel, standing, LEVEL_COLOR} from './levels.js?v=71cfcd2';
-import {TREASURE_ISLES, chestReady} from './quests.js?v=71cfcd2';
-import {G, ship, isExplored, reveal, save, saveSettings} from './state.js?v=71cfcd2';
-import {WAR_COL, warOn, warCells, ownerOf, ownersKey} from './war.js?v=71cfcd2';
-import {cityReady} from './cities.js?v=71cfcd2';
+import {omen} from './omens.js?v=0ae32bb';
+import {OMENS} from './config.js?v=0ae32bb';
+import {WORLD, MAP, ISLANDS, WRECKS, HARBORS, EXP_N, STADION, CITIES, PIER_LEN, zoneAt, landDist, pushOut, PORTS} from './world.js?v=0ae32bb';
+import {IC, matPrice, goodPrice, goodSell, canBuyGood, GOOD_IC} from './menus.js?v=0ae32bb';
+import {GOODS} from './config.js?v=0ae32bb';
+import {sfx} from './audio.js?v=0ae32bb';
+import {playVideo, toast} from './ui.js?v=0ae32bb';
+import {ARENA} from './arena.js?v=0ae32bb';
+import {enemies, planReward, planSources, combatState, noGoZones, wanted, war3} from './combat.js?v=0ae32bb';
+import {siteLevel, standing, LEVEL_COLOR} from './levels.js?v=0ae32bb';
+import {TREASURE_ISLES, chestReady} from './quests.js?v=0ae32bb';
+import {G, ship, isExplored, reveal, save, saveSettings} from './state.js?v=0ae32bb';
+import {WAR_COL, warOn, warCells, ownerOf, ownersKey} from './war.js?v=0ae32bb';
+import {cityReady} from './cities.js?v=0ae32bb';
 
 const $ = id => document.getElementById(id);
 const el = $('mapView'), cv = $('mapCv'), main = cv.getContext('2d');
@@ -79,6 +79,9 @@ function buildPaper(){
 // ---- view ----
 const view = {cx:0, cy:0, z:.2};
 let W = 0, H = 0, DPR = 1;
+// P142 (Nicholas, Dec 11): zoomed out past about half the opening view, the chart shows only fortresses, capitals and the big
+// harbors; camps, wrecks, mines, small harbors, ships and level tags wait until you zoom back in
+const openZ = () => Math.min(W, H)/(6500*MAP.spread/3.4), far = () => view.z < openZ()*.6;
 const minZ = () => Math.min(W, H) / (WORLD*1.3);
 const maxZ = () => .7;
 function size(){ DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W*DPR; cv.height = H*DPR; }
@@ -242,14 +245,14 @@ function drawMarks(pinned){
   placed = [[W - 110, 0, W, 64], [0, H - 130, W, H]]; // keep names off the header and footer
   c.textAlign = 'center'; c.textBaseline = 'alphabetic';
   const marks = G.settings.dev.markers, F = G.mapFilter || 'all', priced = F.includes(':'), show = G.settings.mapShow || {}, on = k => !priced && show[k] !== false;
-  const showWrecks = on('wrecks'), showIron = on('iron') || F === 'buy:iron';
+  const FAR = far() && !priced, showWrecks = on('wrecks') && !FAR, showIron = (on('iron') && !FAR) || F === 'buy:iron';
   // P92 (Nicholas): no fish on the chart; there are so many close together that they only cluttered it
   c.strokeStyle = INK; c.lineWidth = 1.8;
   for (const w of WRECKS){ if (!showWrecks || !marks || !w.stock || !isExplored(w.x, w.y)) continue; const [x, y] = toScreen(w.x, w.y); badge(x, y, 15, 'wreck', null, {k:1.5}); }
   // iron mines
   for (const is of ISLANDS){ if (!showIron || !is.mine || !isExplored(is.mine.x, is.mine.y)) continue; const [x, y] = toScreen(is.mine.x, is.mine.y); badge(x, y, 13, 'iron', '#5d6773'); }
   // buried treasure on the small islands (P52): a little gold X where a chest is waiting
-  for (const t of TREASURE_ISLES){ if (!on('treasure') || !isExplored(t.x, t.y) || !chestReady(t)) continue; const [x, y] = toScreen(t.x, t.y);
+  for (const t of TREASURE_ISLES){ if (!on('treasure') || FAR || !isExplored(t.x, t.y) || !chestReady(t)) continue; const [x, y] = toScreen(t.x, t.y);
     c.save(); c.strokeStyle = '#d9a23a'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 5, y - 5); c.lineTo(x + 5, y + 5); c.moveTo(x + 5, y - 5); c.lineTo(x - 5, y + 5); c.stroke(); c.restore(); }
   // the treasure map's X, and a dashed ring around islands your jobs send you to
   if (G.S.treasure && on('treasure')){ const [x, y] = toScreen(G.S.treasure.x, G.S.treasure.y); badge(x, y, 17, 'x', '#d9a23a', {k:1.3}); }
@@ -271,14 +274,14 @@ function drawMarks(pinned){
       c.strokeStyle = warOn() ? WAR_COL[z.city] : CITIES[z.city].color; c.globalAlpha = .75; c.beginPath(); c.arc(zx, zy, r, 0, Math.PI*2); c.stroke(); c.globalAlpha = .08; c.fillStyle = CITIES[z.city].color; c.fill(); }
     c.restore(); }
   // forts: a little tower in the owner's color (a dark one for pirates), crossed out while it lies in ruins
-  for (const e of enemies){ if (!e.named || e.dead || !on('named')) continue; const pinOn = G.S.pin && planReward(e) === G.S.pin; if (!pinOn && !isExplored(e.home.x, e.home.y)) continue; if (pinOn && !isExplored(e.home.x, e.home.y)) reveal(e.home.x, e.home.y, 500);
+  for (const e of enemies){ if (!e.named || e.dead || !on('named') || FAR) continue; const pinOn = G.S.pin && planReward(e) === G.S.pin; if (!pinOn && !isExplored(e.home.x, e.home.y)) continue; if (pinOn && !isExplored(e.home.x, e.home.y)) reveal(e.home.x, e.home.y, 500);
     const [nx, ny] = toScreen(e.home.x, e.home.y); badge(nx, ny, 15, 'named', '#7a2426', {k:1.3}); levelTag(nx, ny - 22, siteLevel(e)); label(e.named.name, nx, ny + 28, '700 12px Nunito, sans-serif', '#5a1e14'); }
-  { const e = wanted(); if (e && on('named')){ const [nx, ny] = toScreen(e.x, e.y); badge(nx, ny, 13, 'named', '#b8862c', {k:1.15}); label('Wanted: ' + e.wanted.name, nx, ny + 26, '700 12px Nunito, sans-serif', '#5a1e14'); } } /* P123: the wanted ship, where it sails right now */
-  for (const e of enemies){ if (!e.fort || !on(e.camp ? 'camps' : 'forts') || !isExplored(e.x, e.y)) continue; const [fx, fy] = toScreen(e.x, e.y);
+  { const e = wanted(); if (e && on('named') && !FAR){ const [nx, ny] = toScreen(e.x, e.y); badge(nx, ny, 13, 'named', '#b8862c', {k:1.15}); label('Wanted: ' + e.wanted.name, nx, ny + 26, '700 12px Nunito, sans-serif', '#5a1e14'); } } /* P123: the wanted ship, where it sails right now */
+  for (const e of enemies){ if (!e.fort || !on(e.camp ? 'camps' : 'forts') || !isExplored(e.x, e.y) || (FAR && e.camp)) continue; const [fx, fy] = toScreen(e.x, e.y);
     if (e.camp){ badge(fx, fy, 15, 'camp', '#b5552c', {dim:e.dead}); if (e.dead) crossOut(fx, fy, 15); else levelTag(fx, fy - 22, siteLevel(e)); if ((G.S.camps || []).includes(e.isle.name)) checkMark(fx + 12, fy + 11); continue; }
     const war = warOn(), col = war ? WAR_COL[ownerOf(e.isle)] : e.owner === 'you' ? OCHRE : e.city ? CITIES[e.city].color : '#3a2e2a'; badge(fx, fy, 15, null, col); c.save(); c.translate(fx, fy); c.scale(.92, .92); towerGlyph(0, 0, col, false); c.restore();
     if (e.owner === 'you' && cityReady(e.isle.name)){ label('Your city', fx, fy + 27, '800 12px Nunito, sans-serif', '#1f7a35'); continue; } /* P140 */
-    if (e.dead && !(war && e.held)) crossOut(fx, fy, 15); else if (!e.dead && e.owner !== 'you') levelTag(fx, fy - 22, siteLevel(e)); } /* P138: in the war view a fortress you hold is a green tower, not a ruin */
+    if (e.dead && !(war && e.held)) crossOut(fx, fy, 15); else if (!e.dead && e.owner !== 'you' && !FAR) levelTag(fx, fy - 22, siteLevel(e)); } /* P138: in the war view a fortress you hold is a green tower, not a ruin */
   if (warOn()) for (const is of ISLANDS){ if (!is.capital || !isExplored(is.x, is.y)) continue; const [x, y] = toScreen(is.x, is.y), col = WAR_COL[ownerOf(is)]; badge(x, y, 16, null, col); crownGlyph(x, y + 1, col); }
   // P141: a battle between two sides, a siege of your city, and your council mission's fortress
   { const B = war3.battle; if (B && isExplored(B.is.x, B.is.y)){ const [x, y] = toScreen(B.is.x, B.is.y); badge(x, y - 30, 13, 'named', WAR_COL[B.a], {k:1.15}); label('Battle', x, y - 52, '800 12px Nunito, sans-serif', '#5a1e14'); } }
@@ -288,7 +291,7 @@ function drawMarks(pinned){
   if (on('goals')) for (const f of pinned){ const [x, y] = f.named ? toScreen(f.home.x, f.home.y) : toScreen(f.x, f.y); pinMark(x, y); }
   // a good or material picked in the filter: only the harbors that deal in it, each with its price; the best price is green
   const known = HARBORS.filter(h => h.is.port || isExplored(h.dock.x, h.dock.y)), deals = priced ? known.map(h => [h, filterPrice(h, F)]).filter(([, p]) => p != null) : [], bestP = deals.length ? (F.startsWith('sell') ? Math.max : Math.min)(...deals.map(([, p]) => p)) : 0;
-  for (const h of known){ if (!priced && !on('harbors')) continue; const price = priced ? filterPrice(h, F) : 0; if (priced && price == null) continue;
+  for (const h of known){ if (!priced && !on('harbors')) continue; if (FAR && !h.is.port && !h.is.city && !cityReady(h.is.name)) continue; const price = priced ? filterPrice(h, F) : 0; if (priced && price == null) continue;
     const [hx, hy] = toScreen(h.dock.x, h.dock.y), port = h.is.port; badge(hx, hy, port ? 19 : 16, 'harbor', h.is.city ? CITIES[h.is.city].color : OCHRE, {k:1.35}); if (priced) priceTag(hx, hy - 25, F === 'buy:wood' ? `${price} per 10` : `${price} dr`, price === bestP); }
   if (priced && !deals.length) label('No harbor you know deals in this yet. Keep exploring.', W/2, 92, '700 14px Nunito, sans-serif', '#5a1e14');
   // P78: a god's fire on the sea
@@ -300,6 +303,7 @@ function drawMarks(pinned){
   const named = ISLANDS.filter(is => is.name && isExplored(is.x, is.y)).sort((a, b) => (b.port || b.city ? 1 : 0) - (a.port || a.city ? 1 : 0) || b.r - a.r);
   for (const is of named){
     if (!is.port && !is.city && is.r*view.z < 9 && view.z < .05) continue;
+    if (FAR && !is.port && !is.city && !is.capital && !(is.fort && !is.camp)) continue;
     const [x, y] = toScreen(is.x, is.y), off = Math.min(is.r*view.z*.7 + 16, 60);
     label(is.name, x, y + off, `400 ${is.port ? 18 : is.city ? 16 : 14}px Marcellus, Georgia, serif`, is.city ? CITIES[is.city].ink : INK, is.city ? CITIES[is.city].name.toUpperCase() : null);
   }

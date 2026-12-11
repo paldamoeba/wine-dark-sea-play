@@ -2,10 +2,10 @@
 // G.S.cities = {Paros:{ready:<epoch s>, lv:{storage, stores, trade}, t:<epoch s, paid up to>, bank:<drachmae waiting>}}
 // Found one at the harbor of an island you hold (a cleared fortress or a free port). It is built in real time, so it keeps going
 // while the game is closed; then it pays every hour into its treasury, at most CITY.hold seconds' worth, until you collect.
-import {CITY, WAR3} from './config.js?v=71cfcd2';
-import {G} from './state.js?v=71cfcd2';
-import {HARBORS} from './world.js?v=71cfcd2';
-import {isHeld} from './war.js?v=71cfcd2';
+import {CITY, WAR3} from './config.js?v=0ae32bb';
+import {G} from './state.js?v=0ae32bb';
+import {HARBORS} from './world.js?v=0ae32bb';
+import {isHeld} from './war.js?v=0ae32bb';
 
 const now = () => Date.now()/1000;
 export const cities = () => G.S.cities || (G.S.cities = {});

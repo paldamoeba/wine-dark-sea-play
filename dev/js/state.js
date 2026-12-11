@@ -1,7 +1,8 @@
 // Everything that changes while playing, plus saving and loading.
-import {SHIPS, TUNING, SAVE_VERSION, SAVE_KEY, OLD_SAVE_KEYS, SETTINGS_KEY, UPGRADES, FISH, GOODS, WAREHOUSE, REVEAL} from './config.js?v=71cfcd2';
-import {START, HOME, MAP, ISLANDS, SPOTS, WRECKS, EXP_N, EXP_CELL, SIDES_KEY, sidesFrom} from './world.js?v=71cfcd2';
-import {sfx} from './audio.js?v=71cfcd2';
+import {SHIPS, TUNING, SAVE_VERSION, SAVE_KEY, OLD_SAVE_KEYS, SETTINGS_KEY, UPGRADES, FISH, GOODS, WAREHOUSE, REVEAL} from './config.js?v=0ae32bb';
+import {START, HOME, MAP, ISLANDS, SPOTS, WRECKS, EXP_N, EXP_CELL, SIDES_KEY, sidesFrom} from './world.js?v=0ae32bb';
+import {sfx} from './audio.js?v=0ae32bb';
+import {revealArea} from './war.js?v=0ae32bb';
 
 // G = the live game. G.S is the part that gets saved.
 export const G = {
@@ -161,6 +162,7 @@ export function load(){
   applyWorld(G.S.world); G.S.sides = SIDES_KEY;
   if (!G.S.explored || !decodeExplored(G.S.explored)) startingChart();
   reveal(G.S.x, G.S.y, REVEAL.sail);
+  { const home = ISLANDS.find(i => i.port); if (home) revealArea(home); } // P142 (Nicholas): Kallisto's whole sea is on the chart from the start: it's your home
   G.cam = {x:G.S.x, y:G.S.y};
 }
 

@@ -1,10 +1,10 @@
 // Tells the sound engine what is going on around the ship each frame: speed, weather, land, wrecks, fights, harbors.
-import {G, ship, lvl, PUBLIC} from './state.js?v=71cfcd2';
-import {SHIPS} from './config.js?v=71cfcd2';
-import {landDist, WRECKS} from './world.js?v=71cfcd2';
-import {W, KINDS} from './weather.js?v=71cfcd2';
-import {combatState} from './combat.js?v=71cfcd2';
-import {SND, applyVolumes, updateAudio, setListener, musicMood} from './audio.js?v=71cfcd2';
+import {G, ship, lvl, PUBLIC} from './state.js?v=0ae32bb';
+import {SHIPS} from './config.js?v=0ae32bb';
+import {landDist, WRECKS} from './world.js?v=0ae32bb';
+import {W, KINDS} from './weather.js?v=0ae32bb';
+import {combatState} from './combat.js?v=0ae32bb';
+import {SND, applyVolumes, updateAudio, setListener, musicMood} from './audio.js?v=0ae32bb';
 
 Object.assign(SND, G.settings.sound || {});
 // P92: music one step quieter for everyone (old Quiet .3 -> Medium .3 is the new middle; Medium .6 -> .3, Loud 1 -> .6, Quiet .3 -> .15)

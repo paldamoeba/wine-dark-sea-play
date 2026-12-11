@@ -1,19 +1,19 @@
 // The showroom: every 3D model in the game on one calm sea, to look at from all sides, under different lights.
 // Uses the game's own builders, so what you see here is exactly what sails in the game.
-import {buildShip, animateShip, SPECS, person, beanGeo, cuteHead, mat, setTorches, HELMETS, statue, flicker} from './ships.js?v=71cfcd2';
-import {makePost} from './glow.js?v=71cfcd2';
-import {SOUNDS, STYLES, BATTLE, SONGBOOK, sfx, updateAudio, testMusic, stopMusic, startAudio} from './audio.js?v=71cfcd2';
-import {buildColossus, marbleColossus, buildFortress, buildGladiator, buildCamp} from './monuments.js?v=71cfcd2';
-import {buildArena} from './arenabuild.js?v=71cfcd2';
-import {IDEAS} from './shipideas.js?v=71cfcd2';
-import {makeFire, updateFire} from './fire.js?v=71cfcd2';
-import {updateSmoke} from './smoke.js?v=71cfcd2';
-import {addGrass, updateGrass} from './grass.js?v=71cfcd2';
-import {makeWind} from './seafx.js?v=71cfcd2';
-import {seaUniforms, waterMaterial, bedMaterial, swellAt, SEA_LOOKS} from './water.js?v=71cfcd2';
-import {ISLANDS, CITIES, WORLD, landDist, shoreK, islandHeights, siteClear, inPoly, rng} from './world.js?v=71cfcd2';
-import {CAMPS, FORTS, QUALITY} from './config.js?v=71cfcd2';
-import {slab, WIN_MAT, cypress, roundTree, CYPRESS_TINTS, ROUND_TINTS, house, temple, farm, gull, whaleModel, dolphinModel, krakenModel, icebergModel, wreckModel, fishModel, mineModel} from './models.js?v=71cfcd2';
+import {buildShip, animateShip, SPECS, person, beanGeo, cuteHead, mat, setTorches, HELMETS, statue, flicker} from './ships.js?v=0ae32bb';
+import {makePost} from './glow.js?v=0ae32bb';
+import {SOUNDS, STYLES, BATTLE, SONGBOOK, sfx, updateAudio, testMusic, stopMusic, startAudio} from './audio.js?v=0ae32bb';
+import {buildColossus, marbleColossus, buildFortress, buildGladiator, buildCamp} from './monuments.js?v=0ae32bb';
+import {buildArena} from './arenabuild.js?v=0ae32bb';
+import {IDEAS} from './shipideas.js?v=0ae32bb';
+import {makeFire, updateFire} from './fire.js?v=0ae32bb';
+import {updateSmoke} from './smoke.js?v=0ae32bb';
+import {addGrass, updateGrass} from './grass.js?v=0ae32bb';
+import {makeWind} from './seafx.js?v=0ae32bb';
+import {seaUniforms, waterMaterial, bedMaterial, swellAt, SEA_LOOKS} from './water.js?v=0ae32bb';
+import {ISLANDS, CITIES, WORLD, landDist, shoreK, islandHeights, siteClear, inPoly, rng} from './world.js?v=0ae32bb';
+import {CAMPS, FORTS, QUALITY} from './config.js?v=0ae32bb';
+import {slab, WIN_MAT, cypress, roundTree, CYPRESS_TINTS, ROUND_TINTS, house, temple, farm, gull, whaleModel, dolphinModel, krakenModel, icebergModel, wreckModel, fishModel, mineModel} from './models.js?v=0ae32bb';
 
 const T = window.THREE, $ = id => document.getElementById(id);
 const renderer = new T.WebGLRenderer({canvas:$('stage'), antialias:true});

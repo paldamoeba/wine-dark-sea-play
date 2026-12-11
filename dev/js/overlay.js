@@ -1,17 +1,17 @@
 // The flat 2D layer over the 3D view: rain, lightning, labels, progress ring, joystick, minimap, frame rate.
-import {omen} from './omens.js?v=71cfcd2';
-import {OMENS} from './config.js?v=71cfcd2';
-import {WORLD, ISLANDS, WRECKS, HARBORS, STADION, CITIES, zoneAt, PORTS} from './world.js?v=71cfcd2';
-import {G, isExplored} from './state.js?v=71cfcd2';
-import {fogLayer, islandPath} from './map.js?v=71cfcd2';
-import {view, project, screenToSea} from './scene.js?v=71cfcd2';
-import {JOY_RADIUS} from './input.js?v=71cfcd2';
-import {enemies, combatState, capture, aimLeads, planSources, towerPos, towersUp} from './combat.js?v=71cfcd2';
-import {drawFish} from './fishing.js?v=71cfcd2';
-import {whale} from './wildlife.js?v=71cfcd2';
-import {W as WIND} from './weather.js?v=71cfcd2';
-import {bottle} from './quests.js?v=71cfcd2';
-import {IC, GOOD_IC, FISH_COLOR} from './menus.js?v=71cfcd2';
+import {omen} from './omens.js?v=0ae32bb';
+import {OMENS} from './config.js?v=0ae32bb';
+import {WORLD, ISLANDS, WRECKS, HARBORS, STADION, CITIES, zoneAt, PORTS} from './world.js?v=0ae32bb';
+import {G, isExplored, ship} from './state.js?v=0ae32bb';
+import {fogLayer, islandPath} from './map.js?v=0ae32bb';
+import {view, project, screenToSea} from './scene.js?v=0ae32bb';
+import {JOY_RADIUS} from './input.js?v=0ae32bb';
+import {enemies, combatState, capture, aimLeads, planSources, towerPos, towersUp} from './combat.js?v=0ae32bb';
+import {drawFish} from './fishing.js?v=0ae32bb';
+import {whale} from './wildlife.js?v=0ae32bb';
+import {W as WIND} from './weather.js?v=0ae32bb';
+import {bottle} from './quests.js?v=0ae32bb';
+import {IC, GOOD_IC, FISH_COLOR} from './menus.js?v=0ae32bb';
 // A pick-up: pops up from the boat with a bounce, floats a moment, then drops back into the boat and shrinks away.
 function drawGain(c, p, t, S){
   const k = (t - p.t)/1.5; if (k > 1) return false; if (k < 0) return true;
@@ -86,13 +86,22 @@ function drawDrops(t){
 // Each one lands on a spot on the sea (wx, wy) and stays there, so the rain doesn't slide along with the camera.
 const SPL = Array.from({length:110}, (_, k) => ({k, t0:-k*.01, wx:0, wy:0}));
 const SPLASH_LIFE = .5;
+// P142 (Nicholas: in the rain the splashes showed on top of the ships you fight): this layer is flat over the picture, so a
+// splash is skipped where a ship stands on the screen, from its waterline up to its mast top
+function shipBoxes(){ const out = [], S = G.S, sh = ship(), cx = G.cam.x, cy = G.cam.y;
+  const add = (x, y, len) => { const p0 = project(x, 0, y); if (p0[2] > 1) return; const p1 = project(x, len*.95, y), a = project(x + len*.55, 0, y), b = project(x, 0, y + len*.55);
+    const w = Math.max(Math.hypot(a[0] - p0[0], a[1] - p0[1]), Math.hypot(b[0] - p0[0], b[1] - p0[1])); out.push([p0[0] - w, Math.min(p1[1], p0[1]) - w*.25, p0[0] + w, p0[1] + w*.45]); };
+  add(S.x, S.y, sh.len);
+  for (const e of enemies){ if (e.dead || e.fort || Math.abs(e.x - cx) > 1600 || Math.abs(e.y - cy) > 1600) continue; add(e.x, e.y, e.spec.len); }
+  return out; }
 function drawSplashes(W, H, t){
-  const n = Math.round(SPL.length*Math.min(1, G.stormK*1.15));
+  const n = Math.round(SPL.length*Math.min(1, G.stormK*1.15)), boxes = shipBoxes();
   c.lineWidth = 1.7;
   for (let i=0;i<n;i++){ const s = SPL[i]; let a = (t - s.t0)/SPLASH_LIFE;
     if (a >= 1 || a < 0){ s.t0 = t + Math.random()*.3; const p = screenToSea(Math.random()*W, H*.12 + Math.random()*H*.88); s.wx = p ? p.x : NaN; s.wy = p ? p.y : 0; continue; }
     if (s.wx !== s.wx) continue;
     const q = project(s.wx, 0, s.wy); if (q[2] > 1) continue; s.x = q[0]; s.y = q[1];
+    if (boxes.some(b => s.x > b[0] && s.x < b[2] && s.y > b[1] && s.y < b[3])) continue;
     const far = .5 + .6*s.y/H, r = (3 + a*13)*far, al = (1 - a)*.85*Math.min(1, G.stormK*1.8);
     c.strokeStyle = `rgba(230,242,250,${al})`; c.beginPath(); c.ellipse(s.x, s.y, r, r*.42, 0, 0, Math.PI*2); c.stroke();
     if (a < .55){ const h = Math.sin(a/.55*Math.PI)*10*far; c.fillStyle = `rgba(240,248,255,${al})`;

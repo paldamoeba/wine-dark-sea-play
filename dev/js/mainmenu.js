@@ -1,11 +1,11 @@
 // P65: the main menu: a grid of big tiles over the live sea. Three voyages side by side, each with its own ship, money and chart.
 // Starting another voyage saves this one and restarts the page on that slot, so the whole world loads clean.
-import {SHIPS} from './config.js?v=71cfcd2';
-import {G, SLOTS, readSlot, wipeSlot, setActiveSlot, save} from './state.js?v=71cfcd2';
-import {IC, shipImg, tabs} from './menus.js?v=71cfcd2';
-import {openSheet, toast, sizeUI} from './ui.js?v=71cfcd2';
-import {sfx} from './audio.js?v=71cfcd2';
-import {PUBLIC, APP} from './state.js?v=71cfcd2';
+import {SHIPS} from './config.js?v=0ae32bb';
+import {G, SLOTS, readSlot, wipeSlot, setActiveSlot, save} from './state.js?v=0ae32bb';
+import {IC, shipImg, tabs} from './menus.js?v=0ae32bb';
+import {openSheet, toast, sizeUI} from './ui.js?v=0ae32bb';
+import {sfx} from './audio.js?v=0ae32bb';
+import {PUBLIC, APP} from './state.js?v=0ae32bb';
 
 const el = document.getElementById('mainMenu');
 export const GO_KEY = 'wine-dark-sea-go';

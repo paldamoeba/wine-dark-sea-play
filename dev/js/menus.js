@@ -1,22 +1,22 @@
 // The harbor and bag screens: tabs with drawn icons, picture cards, costs shown as coins and logs.
 // ui.js owns opening, closing and the button actions; this file only draws.
-import {SHIPS, FISH, TUNING, CREW, GOD_BLESSINGS, TIMBER, LINEN, BRONZE, REQUESTS, GOALS, STARTER_GOALS, UPGRADES, CAPTAIN, GOODS, TRADE, WAR, FREEPORT, CAMPS, PIRATE_PLANS, PLANS, WAREHOUSE, RAM, IRON, COLORS, POWER} from './config.js?v=71cfcd2';
-import {ISLANDS, CITIES, HARBORS, rival} from './world.js?v=71cfcd2';
-import {G, ship, holdUsed, lvl, rank, have, canPay, wareCap, room as roomFor, used as usedOf, capOf, shipName, RELEASE} from './state.js?v=71cfcd2';
-import {fleetBody, pinCard} from './fleetpage.js?v=71cfcd2';
-import {myLevel} from './levels.js?v=71cfcd2';
-import {PAINTS, SAILS, GODS, SPECS} from './ships.js?v=71cfcd2';
-import {founded, blessing, fighters, men, layout} from './crew.js?v=71cfcd2';
-import {planClues, wanted, missionFor} from './combat.js?v=71cfcd2';
-import {piecesOf, studied, allPieces, timeLeft, mmss, span} from './shipyard.js?v=71cfcd2';
-import {board, active, canDeliver, goal, claims} from './quests.js?v=71cfcd2';
-import {costOf, effectText, maxOf, ramMat, ramDmg, upKeys, powerKeys, powerCd, powerR, powerSeek} from './upgrades.js?v=71cfcd2';
-import {colorHeld, colorInfo} from './colors.js?v=71cfcd2';
-import {shipPortrait} from './portrait.js?v=71cfcd2';
-import {owned, cantSwitch, captainOf, clock, tripPay, captainCost} from './fleet.js?v=71cfcd2';
-import {cityOf, cityReady, buildLeft, foundCost, canFoundAt, upLevel, upCost, rateOf, cityRate, homeBase, yourHarbors, accrue, bank, full, hms, cityCount} from './cities.js?v=71cfcd2';
-import {CITY} from './config.js?v=71cfcd2';
-import {isHeld} from './war.js?v=71cfcd2';
+import {SHIPS, FISH, TUNING, CREW, GOD_BLESSINGS, TIMBER, LINEN, BRONZE, REQUESTS, GOALS, STARTER_GOALS, UPGRADES, CAPTAIN, GOODS, TRADE, WAR, FREEPORT, CAMPS, PIRATE_PLANS, PLANS, WAREHOUSE, RAM, IRON, COLORS, POWER} from './config.js?v=0ae32bb';
+import {ISLANDS, CITIES, HARBORS, rival} from './world.js?v=0ae32bb';
+import {G, ship, holdUsed, lvl, rank, have, canPay, wareCap, room as roomFor, used as usedOf, capOf, shipName, RELEASE} from './state.js?v=0ae32bb';
+import {fleetBody, pinCard} from './fleetpage.js?v=0ae32bb';
+import {myLevel} from './levels.js?v=0ae32bb';
+import {PAINTS, SAILS, GODS, SPECS} from './ships.js?v=0ae32bb';
+import {founded, blessing, fighters, men, layout} from './crew.js?v=0ae32bb';
+import {planClues, wanted, missionFor} from './combat.js?v=0ae32bb';
+import {piecesOf, studied, allPieces, timeLeft, mmss, span} from './shipyard.js?v=0ae32bb';
+import {board, active, canDeliver, goal, claims} from './quests.js?v=0ae32bb';
+import {costOf, effectText, maxOf, ramMat, ramDmg, upKeys, powerKeys, powerCd, powerR, powerSeek} from './upgrades.js?v=0ae32bb';
+import {colorHeld, colorInfo} from './colors.js?v=0ae32bb';
+import {shipPortrait} from './portrait.js?v=0ae32bb';
+import {owned, cantSwitch, captainOf, clock, tripPay, captainCost} from './fleet.js?v=0ae32bb';
+import {cityOf, cityReady, buildLeft, foundCost, canFoundAt, upLevel, upCost, rateOf, cityRate, homeBase, yourHarbors, accrue, bank, full, hms, cityCount} from './cities.js?v=0ae32bb';
+import {CITY} from './config.js?v=0ae32bb';
+import {isHeld} from './war.js?v=0ae32bb';
 
 // P71: the flags of the two cities, on a pole: Athens' owl on cream, Sparta's lambda on red (the same flags their ships fly)
 export const cityFlag = c => { const A = c === 'athens', id = 'fl' + c, top = A ? '#fbf7ea' : '#c33a2e', low = A ? '#e4dcc4' : '#7f1d17', edge = A ? '#b8322a' : '#e6c27a';
@@ -280,6 +280,11 @@ export const catchValue = h => Object.keys(FISH).reduce((sum, k) => sum + (G.S.c
 // material prices at a harbor: wood per 10, bronze and linen each. Bronze only where a smith sells it (null otherwise).
 export const woodPrice = h => h.free ? FREEPORT.wood : TIMBER.at[h.is.name] || TIMBER.price;
 export const matPrice = (h, k) => k === 'wood' ? woodPrice(h) : k === 'linen' ? LINEN.at[h.is.name] || LINEN.price : k === 'iron' ? (h.free ? IRON.free : IRON.at[h.is.name] || null) : h.free ? BRONZE.free : BRONZE.at[h.is.name] || null;
+// P142 (Nicholas: "we need to be able to sell or trade material like wood, iron"): every market buys materials from your
+// warehouse at half their usual price, a quarter more where the market doesn't sell that material itself. Never more than the
+// cheapest place to buy it, so buying and selling again never pays; what you cut, dig and salvage does.
+const MAT_BASE = {wood:30, linen:10, bronze:26, iron:20};
+export const matSell = (h, k) => Math.max(1, Math.round(MAT_BASE[k]*.5*(matPrice(h, k) === null ? 1.25 : 1)));
 export const matStep = k => k === 'wood' ? 10 : 1; // wood is sold in bundles of 10
 export function harborHTML(h){
   const home = h.is.port, mine = !home && cityReady(h.is.name), cityTab = ['city', home ? 'Cities' : 'City', IC.star];
@@ -328,9 +333,15 @@ function marketTab(h){
       <button class="btn gold wide" data-act="sell" ${val ? '' : 'disabled'}>${val ? `Sell the catch ${chip(IC.coin, '+' + val)}` : 'Nothing to sell'}</button>
       ${Object.keys(FISH).some(k => priceAt(h, k) > FISH[k].price) ? `<p class="note">${IC.star} pays more here than anywhere else.</p>` : ''}`)
     + tradeCard(h)
+    + sellMatCard(h)
     + card('Building materials', `${restockRow(h)}${mrow('wood', 'For hulls, oars and upgrades', [10, 50])}${mrow('linen', 'For sails', [5, 20])}${mrow('bronze', 'For rams and arrowheads', [1, 5])}${mrow('iron', 'For warships and the warehouse', [1, 5])}
       <p class="note">Bought materials go straight to your warehouse at Kallisto.${matPrice(h, 'bronze') === null ? ` Bronze: warship wrecks, or the smiths of ${Object.keys(BRONZE.at).join(', ')}.` : ''}${matPrice(h, 'iron') === null ? ` Iron: mines on ${IRON.mines.join(', ')}, warship wrecks, or the smiths of ${Object.keys(IRON.at).join(', ')}.` : ''}</p>`);
 }
+function sellMatCard(h){
+  const rows = ['wood', 'linen', 'bronze', 'iron'].filter(k => have(k) >= matStep(k)).map(k => { const st = matStep(k), p = matSell(h, k), n1 = st*(k === 'wood' ? 1 : 5), all = Math.floor(have(k)/st)*st;
+    const btn = (n, gold, txt) => `<button class="btn small ${gold ? 'gold' : ''}" data-act="sellmat" data-k="${k}" data-n="${n}">${txt} ${chip(IC.coin, '+' + n/st*p)}</button>`;
+    return `<div class="job"><span class="jic">${IC[k]}</span><div><b>${MAT_NAMES[k]}</b><small>${chip(IC.coin, p)} ${st > 1 ? `per ${st}` : 'each'} · you have ${have(k)}</small></div><div class="btnrow tight">${all > n1 ? btn(n1, false, `${n1}`) : ''}${btn(all, true, 'All')}</div></div>`; }).join('');
+  return rows ? card('Sell materials', rows + '<p class="note">Sold straight from your warehouse at Kallisto.</p>') : ''; }
 const home = h => h.is.port;
 // P93 (Nicholas): each market has only so much to sell. What's left shows on every line; it fills up again by itself
 // STOCK.refill seconds after you first buy there, or at once with a video.

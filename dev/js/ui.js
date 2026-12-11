@@ -1,39 +1,39 @@
 // Screen UI: top bar, messages, zone banner, harbor and settings sheets.
-import {TROPHIES, has as hasTrophy, cupSVG, trophyCount} from './trophies.js?v=71cfcd2';
-import {comeBack, leave, load as netLoad, state as netState} from './online.js?v=71cfcd2';
-import {SHIPS, FISH, TUNING, QUALITY, CREW, GOD_BLESSINGS, TIMBER, WAREHOUSE, OMENS} from './config.js?v=71cfcd2';
-import {ZONES, MAP, ISLANDS, WORLD, CITIES, HARBORS, home, rival} from './world.js?v=71cfcd2';
-import {showRewarded, ads, adPrivacy, CONSENT_TEST, consentTest} from './ads.js?v=71cfcd2';
-import {APP, RELEASE, PUBLIC, G, shipName, ship, holdUsed, have, rank, save, saveSettings, resetSave, revealAll, lvl, pay, addMat, room, unload, used, capOf, LOADS, wareRoom, stat, gain} from './state.js?v=71cfcd2';
-import {colorHeld, unlockColor, colorName} from './colors.js?v=71cfcd2';
-import {CYCLE} from './daynight.js?v=71cfcd2';
-import {applyQuality, project, view, CAM_ANGLES, saverOn} from './scene.js?v=71cfcd2';
-import {swapBoat, refreshAllTrees} from './entities.js?v=71cfcd2';
-import {setZoom} from './input.js?v=71cfcd2';
-import {PAINTS, SAILS, GODS, SPECS} from './ships.js?v=71cfcd2';
-import {tutHTML} from './tutorial.js?v=71cfcd2';
-import {founded, blessing} from './crew.js?v=71cfcd2';
-import {WHALE} from './wildlife.js?v=71cfcd2';
-import {startStudy, startBuild, watchedVideo, checkYard, timeLeft, mmss} from './shipyard.js?v=71cfcd2';
-import {board, active, accept, decline, drop, deliver, canDeliver, progress, pillText, goal, collect} from './quests.js?v=71cfcd2';
-import {REQUESTS, GOALS, UPGRADES} from './config.js?v=71cfcd2';
-import {effectText, buy} from './upgrades.js?v=71cfcd2';
-import {fleetHTML} from './fleetpage.js?v=71cfcd2';
-import {myLevel} from './levels.js?v=71cfcd2';
-import {askName} from './naming.js?v=71cfcd2';
-import {FLAG_COST, RENAME_COST, flagHeld, stockLeft, takeStock, restock} from './menus.js?v=71cfcd2';
-import {awayHTML} from './menus.js?v=71cfcd2';
-import {GOOD_IC, WX_IC, harborHTML, bagHTML, councilHTML, repairCost, canBuyGood, tabs, tabBar, card, top, IC, sel, priceAt, catchValue, matPrice, matStep, goodPrice, goodSell} from './menus.js?v=71cfcd2';
-import {GOODS, WAR} from './config.js?v=71cfcd2';
-import {fly} from './fly.js?v=71cfcd2';
-import {combatState, missionFor, missionHelpers} from './combat.js?v=71cfcd2';
-import {launch, switchTo, hireCaptain, assignCaptain} from './fleet.js?v=71cfcd2';
-import {found as foundCity, skipBuild, upgrade as cityUpgrade, collect as cityCollect, harborOf, homeBase, cityReady} from './cities.js?v=71cfcd2';
-import {CITY} from './config.js?v=71cfcd2';
-import {RANKS} from './records.js?v=71cfcd2';
-import {W, KINDS} from './weather.js?v=71cfcd2';
-import {sfx, SND, STYLES, BATTLE, MIX, applyVolumes, playNow} from './audio.js?v=71cfcd2';
-import {setTimeOfDay} from './daynight.js?v=71cfcd2';
+import {TROPHIES, has as hasTrophy, cupSVG, trophyCount} from './trophies.js?v=0ae32bb';
+import {comeBack, leave, load as netLoad, state as netState} from './online.js?v=0ae32bb';
+import {SHIPS, FISH, TUNING, QUALITY, CREW, GOD_BLESSINGS, TIMBER, WAREHOUSE, OMENS} from './config.js?v=0ae32bb';
+import {ZONES, MAP, ISLANDS, WORLD, CITIES, HARBORS, home, rival} from './world.js?v=0ae32bb';
+import {showRewarded, ads, adPrivacy, CONSENT_TEST, consentTest} from './ads.js?v=0ae32bb';
+import {APP, RELEASE, PUBLIC, G, shipName, ship, holdUsed, have, rank, save, saveSettings, resetSave, revealAll, lvl, pay, addMat, room, unload, used, capOf, LOADS, wareRoom, stat, gain} from './state.js?v=0ae32bb';
+import {colorHeld, unlockColor, colorName} from './colors.js?v=0ae32bb';
+import {CYCLE} from './daynight.js?v=0ae32bb';
+import {applyQuality, project, view, CAM_ANGLES, saverOn} from './scene.js?v=0ae32bb';
+import {swapBoat, refreshAllTrees} from './entities.js?v=0ae32bb';
+import {setZoom} from './input.js?v=0ae32bb';
+import {PAINTS, SAILS, GODS, SPECS} from './ships.js?v=0ae32bb';
+import {tutHTML} from './tutorial.js?v=0ae32bb';
+import {founded, blessing} from './crew.js?v=0ae32bb';
+import {WHALE} from './wildlife.js?v=0ae32bb';
+import {startStudy, startBuild, watchedVideo, checkYard, timeLeft, mmss} from './shipyard.js?v=0ae32bb';
+import {board, active, accept, decline, drop, deliver, canDeliver, progress, pillText, goal, collect} from './quests.js?v=0ae32bb';
+import {REQUESTS, GOALS, UPGRADES} from './config.js?v=0ae32bb';
+import {effectText, buy} from './upgrades.js?v=0ae32bb';
+import {fleetHTML} from './fleetpage.js?v=0ae32bb';
+import {myLevel} from './levels.js?v=0ae32bb';
+import {askName} from './naming.js?v=0ae32bb';
+import {FLAG_COST, RENAME_COST, flagHeld, stockLeft, takeStock, restock} from './menus.js?v=0ae32bb';
+import {awayHTML} from './menus.js?v=0ae32bb';
+import {GOOD_IC, WX_IC, harborHTML, bagHTML, councilHTML, repairCost, canBuyGood, tabs, tabBar, card, top, IC, sel, priceAt, catchValue, matPrice, matStep, matSell, goodPrice, goodSell} from './menus.js?v=0ae32bb';
+import {GOODS, WAR} from './config.js?v=0ae32bb';
+import {fly} from './fly.js?v=0ae32bb';
+import {combatState, missionFor, missionHelpers} from './combat.js?v=0ae32bb';
+import {launch, switchTo, hireCaptain, assignCaptain} from './fleet.js?v=0ae32bb';
+import {found as foundCity, skipBuild, upgrade as cityUpgrade, collect as cityCollect, harborOf, homeBase, cityReady} from './cities.js?v=0ae32bb';
+import {CITY} from './config.js?v=0ae32bb';
+import {RANKS} from './records.js?v=0ae32bb';
+import {W, KINDS} from './weather.js?v=0ae32bb';
+import {sfx, SND, STYLES, BATTLE, MIX, applyVolumes, playNow} from './audio.js?v=0ae32bb';
+import {setTimeOfDay} from './daynight.js?v=0ae32bb';
 
 const $ = id => document.getElementById(id);
 
@@ -367,6 +367,8 @@ sheetEl.addEventListener('click', e => {
   if (a === 'buymat'){ const h = G.dock ? G.dock.h : HARBORS[0], k = b.dataset.k, st = matStep(k), p = matPrice(h, k), left = stockLeft(h, k), fit = Math.floor(wareRoom(k)/st)*st, n = Math.min(+b.dataset.n, fit, Math.floor(left/st)*st), cost = n/st*p;
     if (p !== null && n > 0 && S.gold >= cost){ sfx('buy'); fly(b, k, IC[k], Math.min(7, 2 + Math.round(n/st/2)), have(k), have(k) + n); S.gold -= cost; addMat(k, n); takeStock(h, k, n); if (n < +b.dataset.n) toast(n === fit ? `Only ${n} fit in the warehouse` : `They only had ${n} left`, 2.2); }
     else if (fit <= 0){ toast('Warehouse full. Build it bigger in the Warehouse tab', 2.6); return; } }
+  if (a === 'sellmat'){ const h = G.dock ? G.dock.h : HARBORS[0], k = b.dataset.k, st = matStep(k), n = Math.min(+b.dataset.n, Math.floor(have(k)/st)*st);
+    if (n > 0){ const got = n/st*matSell(h, k); addMat(k, -n); S.gold += got; sfx('coins'); toast(`Sold ${n} ${k} for ${got} drachmae`, 2); save(); } }
   if (a === 'restock'){ const h = G.dock ? G.dock.h : HARBORS[0]; playVideo(() => { restock(h); sfx('coins'); render(); }, 'This one fills the market up again.', 'Market restocked!'); return; }
   if (a === 'flagpick'){ tabs.flagPick = tabs.flagPick === b.dataset.v ? null : b.dataset.v; sfx('click'); }
   const flagOn = v => { S.flags = [...new Set([...(S.flags || []), v])]; S.look = {...S.look, flag:v}; tabs.flagPick = null; swapBoat(); sfx('fanfare'); save(); };

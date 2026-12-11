@@ -1,20 +1,20 @@
 // The player's boat: sailing, big waves, fishing, wood, salvage, and regrowth of the world.
-import {FISH, TUNING, SHORE_FISH, WILDLIFE, COMBAT, WRECK_SIZES, IRON, FORTS} from './config.js?v=71cfcd2';
-import {SPECS} from './ships.js?v=71cfcd2';
-import {WORLD, ISLANDS, SPOTS, WRECKS, SHOALS, shoalOn, START, HARBORS, TOWN_PIERS, PIER_LEN, zoneAt, stormDepth, pushOut, shoreDist, landDist, hullAground as hullAgroundW} from './world.js?v=71cfcd2';
-import {G, ship, holdUsed, save, gain, lvl, putAboard, room, stat, shipTime, unload} from './state.js?v=71cfcd2';
-import {W} from './weather.js?v=71cfcd2';
-import {steering} from './input.js?v=71cfcd2';
-import {toast, showZone} from './ui.js?v=71cfcd2';
-import {refreshTrees, spawnWake, ICEBERGS} from './entities.js?v=71cfcd2';
-import {LAIR_ROCKS} from './lair.js?v=71cfcd2';
-import {startFish, stopFish} from './fishing.js?v=71cfcd2';
-import {blessing, rowBoost, rowBurst, hasSail, catchRoll} from './crew.js?v=71cfcd2';
-import {progress} from './quests.js?v=71cfcd2';
-import {startSink} from './sinking.js?v=71cfcd2';
-import {sfx} from './audio.js?v=71cfcd2';
-import {ARENA} from './arena.js?v=71cfcd2';
-import {ads, note} from './ads.js?v=71cfcd2';
+import {FISH, TUNING, SHORE_FISH, WILDLIFE, COMBAT, WRECK_SIZES, IRON, FORTS} from './config.js?v=0ae32bb';
+import {SPECS} from './ships.js?v=0ae32bb';
+import {WORLD, ISLANDS, SPOTS, WRECKS, SHOALS, shoalOn, START, HARBORS, TOWN_PIERS, PIER_LEN, zoneAt, stormDepth, pushOut, shoreDist, landDist, hullAground as hullAgroundW} from './world.js?v=0ae32bb';
+import {G, ship, holdUsed, save, gain, lvl, putAboard, room, stat, shipTime, unload} from './state.js?v=0ae32bb';
+import {W} from './weather.js?v=0ae32bb';
+import {steering} from './input.js?v=0ae32bb';
+import {toast, showZone} from './ui.js?v=0ae32bb';
+import {refreshTrees, spawnWake, ICEBERGS} from './entities.js?v=0ae32bb';
+import {LAIR_ROCKS} from './lair.js?v=0ae32bb';
+import {startFish, stopFish} from './fishing.js?v=0ae32bb';
+import {blessing, rowBoost, rowBurst, hasSail, catchRoll} from './crew.js?v=0ae32bb';
+import {progress} from './quests.js?v=0ae32bb';
+import {startSink} from './sinking.js?v=0ae32bb';
+import {sfx} from './audio.js?v=0ae32bb';
+import {ARENA} from './arena.js?v=0ae32bb';
+import {ads, note} from './ads.js?v=0ae32bb';
 
 // Hull gone: the boat goes down first (see sinking.js), then you wash up at Kallisto.
 export function sink(){

@@ -1,10 +1,10 @@
 // Wakes: every moving ship pushes the water aside. Two smooth bands of foam spread out from the bow in a V, and a wider,
 // softer trail stays behind the stern, widening and fading as it goes. Each band is a ribbon that follows the ship's path,
 // so turns leave curved wakes. All ships share one mesh, rebuilt every frame (a few thousand points at most).
-import {G, ship} from './state.js?v=71cfcd2';
-import {scene} from './scene.js?v=71cfcd2';
-import {waterY} from './world.js?v=71cfcd2';
-import {enemies} from './combat.js?v=71cfcd2';
+import {G, ship} from './state.js?v=0ae32bb';
+import {scene} from './scene.js?v=0ae32bb';
+import {waterY} from './world.js?v=0ae32bb';
+import {enemies} from './combat.js?v=0ae32bb';
 
 const T = window.THREE;
 const MAXV = 30000;
@@ -17,7 +17,10 @@ const mat = new T.ShaderMaterial({transparent:true, depthWrite:false, fog:true,
   uniforms:T.UniformsUtils.merge([T.UniformsLib.fog, {uTime:{value:0}, uNight:{value:0}}]),
   vertexShader:`attribute float aU, aA; varying float vU, vA; varying vec2 vW;
     #include <fog_pars_vertex>
-    void main(){ vU = aU; vA = aA; vW = position.xz; vec4 mvPosition = modelViewMatrix*vec4(position, 1.); gl_Position = projectionMatrix*mvPosition;
+    void main(){ vU = aU; vA = aA; vW = position.xz; vec4 mvPosition = modelViewMatrix*vec4(position, 1.);
+      /* P142 (Nicholas): the waves covered the trail. Pull it a little toward the camera along its own line of sight: it stays
+         where it is on screen but now wins against the wave crests between its points (ships, a few times farther up, still cover it) */
+      mvPosition.xyz *= max(.0, 1. - 9./length(mvPosition.xyz)); gl_Position = projectionMatrix*mvPosition;
     #include <fog_vertex>
     }`,
   fragmentShader:`uniform float uTime, uNight; varying float vU, vA; varying vec2 vW;
