@@ -1,22 +1,23 @@
 // The harbor and bag screens: tabs with drawn icons, picture cards, costs shown as coins and logs.
 // ui.js owns opening, closing and the button actions; this file only draws.
-import {SHIPS, FISH, TUNING, CREW, GOD_BLESSINGS, TIMBER, LINEN, BRONZE, REQUESTS, GOALS, STARTER_GOALS, UPGRADES, CAPTAIN, GOODS, TRADE, WAR, FREEPORT, CAMPS, PIRATE_PLANS, PLANS, WAREHOUSE, RAM, IRON, COLORS, POWER} from './config.js?v=0ae32bb';
-import {ISLANDS, CITIES, HARBORS, rival} from './world.js?v=0ae32bb';
-import {G, ship, holdUsed, lvl, rank, have, canPay, wareCap, room as roomFor, used as usedOf, capOf, shipName, RELEASE} from './state.js?v=0ae32bb';
-import {fleetBody, pinCard} from './fleetpage.js?v=0ae32bb';
-import {myLevel} from './levels.js?v=0ae32bb';
-import {PAINTS, SAILS, GODS, SPECS} from './ships.js?v=0ae32bb';
-import {founded, blessing, fighters, men, layout} from './crew.js?v=0ae32bb';
-import {planClues, wanted, missionFor} from './combat.js?v=0ae32bb';
-import {piecesOf, studied, allPieces, timeLeft, mmss, span} from './shipyard.js?v=0ae32bb';
-import {board, active, canDeliver, goal, claims} from './quests.js?v=0ae32bb';
-import {costOf, effectText, maxOf, ramMat, ramDmg, upKeys, powerKeys, powerCd, powerR, powerSeek} from './upgrades.js?v=0ae32bb';
-import {colorHeld, colorInfo} from './colors.js?v=0ae32bb';
-import {shipPortrait} from './portrait.js?v=0ae32bb';
-import {owned, cantSwitch, captainOf, clock, tripPay, captainCost} from './fleet.js?v=0ae32bb';
-import {cityOf, cityReady, buildLeft, foundCost, canFoundAt, upLevel, upCost, rateOf, cityRate, homeBase, yourHarbors, accrue, bank, full, hms, cityCount} from './cities.js?v=0ae32bb';
-import {CITY} from './config.js?v=0ae32bb';
-import {isHeld} from './war.js?v=0ae32bb';
+import {SHIPS, FISH, TUNING, CREW, GOD_BLESSINGS, TIMBER, LINEN, BRONZE, REQUESTS, GOALS, STARTER_GOALS, UPGRADES, CAPTAIN, GOODS, TRADE, WAR, FREEPORT, CAMPS, PIRATE_PLANS, PLANS, WAREHOUSE, RAM, IRON, COLORS, POWER} from './config.js?v=481363e';
+import {ISLANDS, CITIES, HARBORS, rival} from './world.js?v=481363e';
+import {G, ship, holdUsed, lvl, rank, have, canPay, wareCap, room as roomFor, used as usedOf, capOf, shipName, RELEASE} from './state.js?v=481363e';
+import {fleetBody, pinCard} from './fleetpage.js?v=481363e';
+import {myLevel} from './levels.js?v=481363e';
+import {PAINTS, SAILS, GODS, SPECS} from './ships.js?v=481363e';
+import {founded, blessing, fighters, men, layout} from './crew.js?v=481363e';
+import {planClues, wanted, missionFor, warScore, fortsOf, capitalStrength} from './combat.js?v=481363e';
+import {LEADERS} from './config.js?v=481363e';
+import {piecesOf, studied, allPieces, timeLeft, mmss, span} from './shipyard.js?v=481363e';
+import {board, active, canDeliver, goal, claims} from './quests.js?v=481363e';
+import {costOf, effectText, maxOf, ramMat, ramDmg, upKeys, powerKeys, powerCd, powerR, powerSeek} from './upgrades.js?v=481363e';
+import {colorHeld, colorInfo} from './colors.js?v=481363e';
+import {shipPortrait} from './portrait.js?v=481363e';
+import {owned, cantSwitch, captainOf, clock, tripPay, captainCost} from './fleet.js?v=481363e';
+import {cityOf, cityReady, buildLeft, foundCost, canFoundAt, upLevel, upCost, rateOf, cityRate, homeBase, yourHarbors, accrue, bank, full, hms, cityCount} from './cities.js?v=481363e';
+import {CITY} from './config.js?v=481363e';
+import {isHeld, leaderDown} from './war.js?v=481363e';
 
 // P71: the flags of the two cities, on a pole: Athens' owl on cream, Sparta's lambda on red (the same flags their ships fly)
 export const cityFlag = c => { const A = c === 'athens', id = 'fl' + c, top = A ? '#fbf7ea' : '#c33a2e', low = A ? '#e4dcc4' : '#7f1d17', edge = A ? '#b8322a' : '#e6c27a';
@@ -563,6 +564,10 @@ function bagJobs(){
 function worldTab(){
   const held = c => ISLANDS.filter(i => i.city === c).length, hunt = G.hunted || {};
   const city = c => `<div class="line warline">${cityFlag(c)}<div><b>${CITIES[c].name}</b><small>${held(c)} islands: ${ISLANDS.filter(i => i.city === c).map(i => i.name).join(', ')}</small></div><span class="tag ${hunt[c] ? 'bad' : 'on'}">${hunt[c] ? 'Hunting you' : 'Leaves you alone'}</span></div>`;
-  return card('Athens against Sparta', `${city('athens')}${city('sparta')}<p class="note">Raid a city's ships and only that city's navy comes after you, if they see it. To take an island: knock down its fortress, sink its guard ships, then hold the bay until the other city's flag goes up. Its fortress is rebuilt for the new owner.</p>`)
+  const w = warScore(), side = (k, name, sub) => `<div class="line warline">${k === 'pirate' ? IC.swords : cityFlag(k)}<div><b>${name}</b><small>${sub}</small></div><span class="tag ${leaderDown(k) ? 'on' : 'bad'}">${leaderDown(k) ? 'Beaten' : 'Not beaten'}</span></div>`;
+  const cap = k => { const L = LEADERS[k], st = capitalStrength(k), n = st.forts; return side(k, `${L.name}, ${L.title}`, leaderDown(k) ? `${CITIES[k].name} attacks no more. ${n} fortresses left to take` : `At ${L.isle} with ${st.ships} ships: ${st.word.toLowerCase()}. ${n} ${n === 1 ? 'fortress' : 'fortresses'} behind the capital`); };
+  return card(`The war · ${w.forts} of ${w.of} fortresses yours`, `${bar(w.forts/w.of)}${G.S.won ? '<p class="note">The whole sea is yours.</p>' : '<p class="note">Beat the three leaders and take every fortress to win the sea. Each fortress you take makes its side\'s capital weaker.</p>'}
+      ${cap('sparta')}${cap('athens')}${side('pirate', 'Polycrates, the Pirate King', leaderDown('pirate') ? `His pirates raid on without him. ${fortsOf('pirate')} fortresses left to take` : 'Hides in his lair. Every fortress you take gives a piece of the chart to it')}`)
+    + card('Athens against Sparta', `${city('athens')}${city('sparta')}<p class="note">Raid a city's ships and only that city's navy comes after you, if they see it. Knock down a fortress and it is yours, unless you did it for a war council: then it goes to that city.</p>`)
     + (founded() ? card(G.S.crewName, `<p class="note">Flag of ${(GODS[G.S.look.flag] || {name:'none'}).name}${blessing().desc ? `. Blessing: ${blessing().desc}` : ''}</p>`) : '');
 }

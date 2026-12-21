@@ -1,17 +1,17 @@
 // The flat 2D layer over the 3D view: rain, lightning, labels, progress ring, joystick, minimap, frame rate.
-import {omen} from './omens.js?v=0ae32bb';
-import {OMENS} from './config.js?v=0ae32bb';
-import {WORLD, ISLANDS, WRECKS, HARBORS, STADION, CITIES, zoneAt, PORTS} from './world.js?v=0ae32bb';
-import {G, isExplored, ship} from './state.js?v=0ae32bb';
-import {fogLayer, islandPath} from './map.js?v=0ae32bb';
-import {view, project, screenToSea} from './scene.js?v=0ae32bb';
-import {JOY_RADIUS} from './input.js?v=0ae32bb';
-import {enemies, combatState, capture, aimLeads, planSources, towerPos, towersUp} from './combat.js?v=0ae32bb';
-import {drawFish} from './fishing.js?v=0ae32bb';
-import {whale} from './wildlife.js?v=0ae32bb';
-import {W as WIND} from './weather.js?v=0ae32bb';
-import {bottle} from './quests.js?v=0ae32bb';
-import {IC, GOOD_IC, FISH_COLOR} from './menus.js?v=0ae32bb';
+import {omen} from './omens.js?v=481363e';
+import {OMENS} from './config.js?v=481363e';
+import {WORLD, ISLANDS, WRECKS, HARBORS, STADION, CITIES, zoneAt, PORTS} from './world.js?v=481363e';
+import {G, isExplored, ship} from './state.js?v=481363e';
+import {fogLayer, islandPath} from './map.js?v=481363e';
+import {view, project, screenToSea} from './scene.js?v=481363e';
+import {JOY_RADIUS} from './input.js?v=481363e';
+import {enemies, combatState, capture, aimLeads, planSources, towerPos, towersUp} from './combat.js?v=481363e';
+import {drawFish} from './fishing.js?v=481363e';
+import {whale} from './wildlife.js?v=481363e';
+import {W as WIND} from './weather.js?v=481363e';
+import {bottle} from './quests.js?v=481363e';
+import {IC, GOOD_IC, FISH_COLOR} from './menus.js?v=481363e';
 // A pick-up: pops up from the boat with a bounce, floats a moment, then drops back into the boat and shrinks away.
 function drawGain(c, p, t, S){
   const k = (t - p.t)/1.5; if (k > 1) return false; if (k < 0) return true;

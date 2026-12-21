@@ -1,8 +1,8 @@
 // P77: trophies. Each one lives in the save, and in the Google Play app it also unlocks the matching Play Games achievement (set PLAY_IDS once they exist in Play Console).
 // P81: twenty of them. Most are worked out from the voyage's numbers (S.stats) and checked every couple of seconds by trophyTick;
 // the arena and the pirate king award theirs when they happen. store/achievements.md lists them for Play Console, with their icons.
-import {G, save, shipDeed} from './state.js?v=0ae32bb';
-import {SHIPS, NAMED} from './config.js?v=0ae32bb';
+import {G, save, shipDeed} from './state.js?v=481363e';
+import {SHIPS, NAMED} from './config.js?v=481363e';
 const st = k => (G.S.stats || {})[k] || 0;
 const owns = model => (G.S.owned || [G.S.tier]).some(t => SHIPS[t] && SHIPS[t].model === model);
 const beaten = name => Object.values(G.S.shipStats || {}).some(r => (r.deeds || []).includes(name));
@@ -27,6 +27,10 @@ export const TROPHIES = {
   silver:  {name:'Silver of Rhodes',     how:'Win the Silver games in the arena',  c:['#f1f4f6', '#8f9aa3']},
   gold:    {name:'Champion of Rhodes',   how:'Win the Gold games in the arena',    c:['#ffe28a', '#c48a22']},
   glory:   {name:'Glory of Rhodes',      how:'Win the first Glory games',          c:['#fff6d8', '#e0a020']},
+  // P143: the war's three (in the game only: Google Play's 1,000 points are all given out by the twenty above and below)
+  sparta:  {name:'Kingbreaker',          how:'Beat the King of Sparta',            c:['#ff9a8a', '#a01818']},
+  athens:  {name:'Admiral of admirals',  how:'Beat the Strategos of Athens',       c:['#a8ccff', '#1450b0']},
+  sea:     {name:'Master of the Aegean', how:'Make the whole sea yours',           c:['#a6f0b4', '#157a32']},
   king:    {name:'Bane of the pirate king', how:'Defeat Polycrates',               c:['#d7b0ff', '#6a3a8e']},
 };
 const PLAY_IDS = {}; // filled in from Play Console: {gold:'CgkI...'}

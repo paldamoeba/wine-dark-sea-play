@@ -247,6 +247,17 @@ export const CITY = {found:3000, step:1500, build:7200, base:300, hold:8*3600, v
 // council asks you to knock down one enemy fortress; it then goes to them and pays by the fortress's level.
 export const WAR3 = {every:[240, 420], battle:120, odds:.4, minForts:2, siegeEvery:[900, 1500], siegeFirst:600, siegeTime:300, siegeShips:3, siegeWin:500,
   mission:[1500, 3000, 6000], rebuild:1000, helpers:2};
+// P143 (war patch step 4): the leaders of Athens and Sparta wait at sea in front of their capitals. A capital can be attacked at any time, but its
+// fleet and its leader are as strong as the share of `forts` (what the side starts with) it still holds: with every fortress it is all but
+// impossible, with none a fair fight. most / least = its warships with all / no fortresses; afloat = how many fight at once (the rest sail
+// out as those sink); hullK, dmgK = how much stronger the leader is with every fortress. Leave the fight for `calm` seconds and it is all back.
+// prize = drachmae for beating the leader; win = for owning the whole sea.
+export const LEADERS = {near:3600, drop:5400, calm:45, relief:5, win:25000,
+  sparta:{name:'Kleomenes', title:'King of Sparta', isle:'Peloponnese', forts:6, most:10, least:2, afloat:4, out:1000, kind:'sparta', prize:8000, line:'You sail to Sparta? Then stay at the bottom of its sea.',
+    spec:{model:'hexeres', hull:1300, speed:100, turn:.32, fighters:10, dmg:4.4, len:300, beam:88, sight:1000}, scale:1.25, look:{paint:'black', sail:'sparta', flag:'sparta'}, hullK:1.5, dmgK:.9,
+    charge:{rushAt:.6, rushEvery:13, rushWarn:2.4, rushTime:2.4, rushK:3, rushDmg:75, speed:100}},
+  athens:{name:'Miltiades', title:'Strategos of Athens', isle:'Attica', forts:8, most:14, least:2, afloat:6, out:1300, kind:'athens', prize:8000, line:'Raise the signal. Every trireme to sea!',
+    spec:{model:'paralos', hull:1000, speed:175, turn:.7, fighters:9, dmg:3.4, len:196, beam:56, sight:1000}, scale:1.15, look:{paint:'gold', sail:'athens', flag:'athens'}, hullK:1.5, dmgK:.8}};
 export const WAR_COLORS = {sparta:'#d62828', athens:'#1e6fe8', pirate:'#141216', you:'#1f9e3f', none:'#d48a2a', home:'#e3a21a'};
 
 // Trade goods: each harbor makes one cheaply and wants another. Buy low, sail, sell high.

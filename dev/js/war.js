@@ -2,17 +2,21 @@
 // Nicholas: "A fort you clear is yours: green on the war map at once. It pays nothing and cannot be attacked until you found a city
 // on it." The save keeps the islands whose fortress you cleared in S.held (a list of names; an old save simply has none). The
 // pirate free ports (S.freePorts, v1.0) count as yours too. Combat (combat.js holdFort) adds to the list; nothing takes from it yet.
-import {G} from './state.js?v=0ae32bb';
-import {ISLANDS, WORLD, EXP_N, EXP_CELL} from './world.js?v=0ae32bb';
-import {WAR_COLORS} from './config.js?v=0ae32bb';
+import {G} from './state.js?v=481363e';
+import {ISLANDS, WORLD, EXP_N, EXP_CELL} from './world.js?v=481363e';
+import {WAR_COLORS, FORTS} from './config.js?v=481363e';
 
 export const WAR_COL = WAR_COLORS;
 export const heldNames = () => [...new Set([...(G.S.held || []), ...(G.S.freePorts || [])])];
 export const isHeld = name => (G.S.held || []).includes(name) || (G.S.freePorts || []).includes(name);
 export function hold(name){ const S = G.S; if (!(S.held || []).includes(name)) S.held = [...(S.held || []), name]; }
 // The side an island is on, for the war view: 'home' (Kallisto), 'you', 'pirate', 'athens', 'sparta' or 'none' (nobody's land)
+// P143: a leader you beat stays beaten (S.leaders = {sparta:<epoch s>}); the pirate king's end is the v1.0 story's (S.chapter). A beaten side
+// attacks nobody any more, and its capital shows as yours. Once the whole sea is yours (S.won) all of it is green.
+export const leaderDown = s => s === 'pirate' ? (G.S.chapter || 0) >= 1 : !!(G.S.leaders || {})[s];
 export function ownerOf(is){
   if (is.port) return 'home';
+  if (G.S.won || (is.capital && leaderDown(is.city))) return 'you';
   if (is.fort && !is.camp && (is.fort.owner === 'you' || isHeld(is.name))) return 'you';
   return is.pirate ? 'pirate' : is.city || 'none';
 }
@@ -23,6 +27,7 @@ export function warOn(){ const v = (G.settings.mapShow || {}).war; return v === 
 // ---- territory cells: one per fortress island, capital and free harbor island, split half way between them (Voronoi) ----
 // Worked out once from the map; only the colours change, so the chart redraws its picture of them only when an owner changes.
 let cells = null;
+export const hasFort = is => !is.capital && !!is.site && (FORTS.pirates.includes(is.name) || !!is.side0);
 function clip(poly, a, b){ // keep the part of poly nearer to a than to b
   const mx = (a.x + b.x)/2, my = (a.y + b.y)/2, nx = b.x - a.x, ny = b.y - a.y, f = p => (p[0] - mx)*nx + (p[1] - my)*ny, out = [];
   for (let i = 0; i < poly.length; i++){ const p = poly[i], q = poly[(i + 1) % poly.length], fp = f(p), fq = f(q);
@@ -31,7 +36,9 @@ function clip(poly, a, b){ // keep the part of poly nearer to a than to b
   return out; }
 export function warCells(){
   if (cells) return cells;
-  const seeds = ISLANDS.filter(is => is.name && ((is.fort && !is.camp) || is.capital || is.port || is.neutral));
+  // P143: hasFort asks the map (world.js), not is.fort: the first call comes while the save loads, before combat.js has put any fortress
+  // up (P142 did that, and the whole war map had four huge cells until the fix)
+  const seeds = ISLANDS.filter(is => is.name && (hasFort(is) || is.capital || is.port || is.neutral));
   cells = seeds.map(is => { let poly = [[0, 0], [WORLD, 0], [WORLD, WORLD], [0, WORLD]];
     for (const o of seeds) if (o !== is && poly.length) poly = clip(poly, is, o);
     return {is, poly}; }).filter(c => c.poly.length > 2);
@@ -55,4 +62,4 @@ export function neighbours(is){ if (nb.has(is)) return nb.get(is);
     return Math.hypot(is.x - o.x, is.y - o.y) < 9000 && seeds.every(k => k === is || k === o || Math.hypot(mx - k.x, my - k.y) > d*1.02); });
   nb.set(is, out); return out; }
 // a short key of every cell's owner: when it changes, the chart paints its cells again
-export const ownersKey = () => warCells().map(c => ownerOf(c.is)[0]).join('');
+export const ownersKey = () => warCells().map(c => ownerOf(c.is)[0]).join('') + ['athens', 'sparta', 'pirate'].map(s => leaderDown(s) ? 1 : 0).join('');

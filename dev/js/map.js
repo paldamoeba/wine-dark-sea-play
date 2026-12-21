@@ -1,19 +1,19 @@
 // The full chart: opens from the minimap. Drag to look around, pinch or scroll to zoom, tap to set a course.
 // Turned 45 degrees like the camera, so "up" on the chart is "up" on the screen.
-import {omen} from './omens.js?v=0ae32bb';
-import {OMENS} from './config.js?v=0ae32bb';
-import {WORLD, MAP, ISLANDS, WRECKS, HARBORS, EXP_N, STADION, CITIES, PIER_LEN, zoneAt, landDist, pushOut, PORTS} from './world.js?v=0ae32bb';
-import {IC, matPrice, goodPrice, goodSell, canBuyGood, GOOD_IC} from './menus.js?v=0ae32bb';
-import {GOODS} from './config.js?v=0ae32bb';
-import {sfx} from './audio.js?v=0ae32bb';
-import {playVideo, toast} from './ui.js?v=0ae32bb';
-import {ARENA} from './arena.js?v=0ae32bb';
-import {enemies, planReward, planSources, combatState, noGoZones, wanted, war3} from './combat.js?v=0ae32bb';
-import {siteLevel, standing, LEVEL_COLOR} from './levels.js?v=0ae32bb';
-import {TREASURE_ISLES, chestReady} from './quests.js?v=0ae32bb';
-import {G, ship, isExplored, reveal, save, saveSettings} from './state.js?v=0ae32bb';
-import {WAR_COL, warOn, warCells, ownerOf, ownersKey} from './war.js?v=0ae32bb';
-import {cityReady} from './cities.js?v=0ae32bb';
+import {omen} from './omens.js?v=481363e';
+import {OMENS} from './config.js?v=481363e';
+import {WORLD, MAP, ISLANDS, WRECKS, HARBORS, EXP_N, STADION, CITIES, PIER_LEN, zoneAt, landDist, pushOut, PORTS} from './world.js?v=481363e';
+import {IC, matPrice, goodPrice, goodSell, canBuyGood, GOOD_IC} from './menus.js?v=481363e';
+import {GOODS, LEADERS} from './config.js?v=481363e';
+import {sfx} from './audio.js?v=481363e';
+import {playVideo, toast} from './ui.js?v=481363e';
+import {ARENA} from './arena.js?v=481363e';
+import {enemies, planReward, planSources, combatState, noGoZones, wanted, war3, capitalStrength} from './combat.js?v=481363e';
+import {siteLevel, standing, LEVEL_COLOR} from './levels.js?v=481363e';
+import {TREASURE_ISLES, chestReady} from './quests.js?v=481363e';
+import {G, ship, isExplored, reveal, save, saveSettings} from './state.js?v=481363e';
+import {WAR_COL, warOn, warCells, ownerOf, ownersKey, leaderDown} from './war.js?v=481363e';
+import {cityReady} from './cities.js?v=481363e';
 
 const $ = id => document.getElementById(id);
 const el = $('mapView'), cv = $('mapCv'), main = cv.getContext('2d');
@@ -119,7 +119,8 @@ function badge(x, y, r, key, ring, opt = {}){
 function checkMark(x, y){ c.save(); c.fillStyle = '#3f9a4b'; c.strokeStyle = 'rgba(40,24,10,.75)'; c.lineWidth = 1; c.beginPath(); c.arc(x, y, 8, 0, Math.PI*2); c.fill(); c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 2.4; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(x - 3.6, y + .2); c.lineTo(x - 1, y + 3); c.lineTo(x + 4, y - 3); c.stroke(); c.restore(); }
 function crossOut(x, y, r){ c.save(); c.strokeStyle = COURSE; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - r*.7, y - r*.7); c.lineTo(x + r*.7, y + r*.7); c.stroke(); c.restore(); }
 // P70: a target's level: green if you're ready, amber for a hard fight, red if it's too strong for you
-function levelTag(x, y, lv){ const st = standing(lv), t = 'Lv ' + lv; c.save(); c.font = '800 10px Nunito, system-ui, sans-serif'; const w = c.measureText(t).width + 9; c.fillStyle = LEVEL_COLOR[st]; c.strokeStyle = 'rgba(40,24,10,.75)'; c.lineWidth = 1;
+const levelTag = (x, y, lv) => tag(x, y, 'Lv ' + lv, LEVEL_COLOR[standing(lv)]);
+function tag(x, y, t, col){ c.save(); c.font = '800 10px Nunito, system-ui, sans-serif'; const w = c.measureText(t).width + 9; c.fillStyle = col; c.strokeStyle = 'rgba(40,24,10,.75)'; c.lineWidth = 1;
   c.beginPath(); c.roundRect ? c.roundRect(x - w/2, y - 7, w, 14, 7) : c.rect(x - w/2, y - 7, w, 14); c.fill(); c.stroke(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, x, y + .5); c.restore(); }
 // a pinned ship's plans: a gold ring and a rolled plan beside the mark
 function pinMark(x, y){ c.save(); c.strokeStyle = '#e8b53d'; c.lineWidth = 3.5; c.shadowColor = 'rgba(232,181,61,.9)'; c.shadowBlur = 8; c.beginPath(); c.arc(x, y, 20, 0, Math.PI*2); c.stroke(); c.shadowBlur = 0;
@@ -233,7 +234,8 @@ function warCanvas(){ const key = ownersKey(); if (warPic && warPic.key === key)
   if (!warPic){ const cv2 = document.createElement('canvas'); cv2.width = cv2.height = WAR_PX; warPic = {cv:cv2}; }
   const g = warPic.cv.getContext('2d'), k = WAR_PX/WORLD; g.clearRect(0, 0, WAR_PX, WAR_PX);
   for (const {is, poly} of warCells()){ const o = ownerOf(is); g.beginPath(); poly.forEach(([x, y], i) => i ? g.lineTo(x*k, y*k) : g.moveTo(x*k, y*k)); g.closePath();
-    g.globalAlpha = o === 'none' || o === 'home' ? .28 : o === 'athens' ? .3 : .4; /* red and green read weaker over the blue sea than blue does */ g.fillStyle = WAR_COL[o]; g.fill(); }
+    g.globalAlpha = o === 'none' || o === 'home' ? .28 : o === 'athens' ? .3 : .4; /* red and green read weaker over the blue sea than blue does */ g.fillStyle = WAR_COL[o]; g.fill();
+    if (['athens', 'sparta', 'pirate'].includes(o) && leaderDown(o)){ g.save(); g.clip(); g.globalAlpha = .5; g.strokeStyle = '#f3e6c8'; g.lineWidth = 2.5; g.beginPath(); for (let q = -WAR_PX; q < WAR_PX; q += 10){ g.moveTo(q, 0); g.lineTo(q + WAR_PX, WAR_PX); } g.stroke(); g.restore(); } } /* P143: striped = its leader is beaten */
   g.globalAlpha = 1; warPic.key = key; return warPic.cv; }
 // a capital's crown, in its owner's colour
 function crownGlyph(x, y, fill){ c.save(); c.translate(x, y); c.fillStyle = fill; c.strokeStyle = INK; c.lineWidth = 1.5; c.lineJoin = 'round';
@@ -282,7 +284,8 @@ function drawMarks(pinned){
     const war = warOn(), col = war ? WAR_COL[ownerOf(e.isle)] : e.owner === 'you' ? OCHRE : e.city ? CITIES[e.city].color : '#3a2e2a'; badge(fx, fy, 15, null, col); c.save(); c.translate(fx, fy); c.scale(.92, .92); towerGlyph(0, 0, col, false); c.restore();
     if (e.owner === 'you' && cityReady(e.isle.name)){ label('Your city', fx, fy + 27, '800 12px Nunito, sans-serif', '#1f7a35'); continue; } /* P140 */
     if (e.dead && !(war && e.held)) crossOut(fx, fy, 15); else if (!e.dead && e.owner !== 'you' && !FAR) levelTag(fx, fy - 22, siteLevel(e)); } /* P138: in the war view a fortress you hold is a green tower, not a ruin */
-  if (warOn()) for (const is of ISLANDS){ if (!is.capital || !isExplored(is.x, is.y)) continue; const [x, y] = toScreen(is.x, is.y), col = WAR_COL[ownerOf(is)]; badge(x, y, 16, null, col); crownGlyph(x, y + 1, col); }
+  if (warOn()) for (const is of ISLANDS){ if (!is.capital || !isExplored(is.x, is.y)) continue; const [x, y] = toScreen(is.x, is.y), col = WAR_COL[ownerOf(is)]; badge(x, y, 16, null, col); crownGlyph(x, y + 1, col);
+    if (LEADERS[is.city] && !leaderDown(is.city) && !G.S.won){ const st = capitalStrength(is.city); tag(x, y - 25, `${st.ships} ships · ${st.word}`, st.k > .6 ? '#c4473b' : st.k > .2 ? '#d48a2a' : '#3f9a4b'); } } /* P143 */
   // P141: a battle between two sides, a siege of your city, and your council mission's fortress
   { const B = war3.battle; if (B && isExplored(B.is.x, B.is.y)){ const [x, y] = toScreen(B.is.x, B.is.y); badge(x, y - 30, 13, 'named', WAR_COL[B.a], {k:1.15}); label('Battle', x, y - 52, '800 12px Nunito, sans-serif', '#5a1e14'); } }
   { const Sg = G.S.siege, is = Sg && ISLANDS.find(i => i.name === Sg.name); if (is){ const [x, y] = toScreen(is.x, is.y); c.save(); c.strokeStyle = '#c62f2f'; c.lineWidth = 3; c.setLineDash([7, 5]); c.beginPath(); c.arc(x, y, 34, 0, Math.PI*2); c.stroke(); c.restore();
@@ -304,8 +307,8 @@ function drawMarks(pinned){
   for (const is of named){
     if (!is.port && !is.city && is.r*view.z < 9 && view.z < .05) continue;
     if (FAR && !is.port && !is.city && !is.capital && !(is.fort && !is.camp)) continue;
-    const [x, y] = toScreen(is.x, is.y), off = Math.min(is.r*view.z*.7 + 16, 60);
-    label(is.name, x, y + off, `400 ${is.port ? 18 : is.city ? 16 : 14}px Marcellus, Georgia, serif`, is.city ? CITIES[is.city].ink : INK, is.city ? CITIES[is.city].name.toUpperCase() : null);
+    const [x, y] = toScreen(is.x, is.y), off = Math.min(is.r*view.z*.7 + 16, 60), theirs = is.city && ownerOf(is) !== 'you'; /* P143: an island you hold no longer wears its old city's name */
+    label(is.name, x, y + off, `400 ${is.port ? 18 : is.city ? 16 : 14}px Marcellus, Georgia, serif`, theirs ? CITIES[is.city].ink : INK, theirs ? CITIES[is.city].name.toUpperCase() : null);
   }
 
   // course

@@ -1,7 +1,7 @@
 // The world: which map, islands (real outlines), zones, fishing spots, wrecks, raiders, land collision, and the wave math.
 // Pure data and math, no 3D here.
-import {TUNING, SETTINGS_KEY, WRECK_SIZES, NEUTRAL_R, FORTS, CAMPS, SIDES} from './config.js?v=0ae32bb';
-import {MAPDATA} from './mapdata.js?v=0ae32bb';
+import {TUNING, SETTINGS_KEY, WRECK_SIZES, NEUTRAL_R, FORTS, CAMPS, SIDES} from './config.js?v=481363e';
+import {MAPDATA} from './mapdata.js?v=481363e';
 
 export function hash(a, b){ const s = Math.sin(a*127.1 + b*311.7)*43758.5453; return s - Math.floor(s); }
 export function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -512,10 +512,24 @@ export function seaPose(x, y, a, len, t, mem){
   return mem;
 }
 
-export function waveAt(x, z, t){ return waveH(x, z, seaInfo(x, z).amp, t); }
+// P144 (Nicholas: "some of the harbors are under the water"): piers never counted as shore, so in deep water the waves ran at full height
+// over the planks (about 7 above the sea): Crete, Rhodes, Lemnos, Karpathos, Kythera, the Peloponnese, Chalkidiki, Troy and two fortress
+// jetties were flooded even in fair weather. Now the sea lies down around every pier, jetty and harbor wall: harborCalm is .1 beside
+// them and 1 (the open sea) from 300 away. The drawn water (scene.js), waterY and the ships' waveAt all use it.
+const CALM = {min:.1, near:45, far:300}, CB = 1024; let calmMap = null;
+function buildCalm(){ calmMap = new Map();
+  const add = (x0, y0, x1, y1, w) => { const g = [x0, y0, x1, y1, w], R = CALM.far + w; for (let i = Math.floor((Math.min(x0, x1) - R)/CB); i <= Math.floor((Math.max(x0, x1) + R)/CB); i++) for (let j = Math.floor((Math.min(y0, y1) - R)/CB); j <= Math.floor((Math.max(y0, y1) + R)/CB); j++){ const k = i*4096 + j; calmMap.has(k) ? calmMap.get(k).push(g) : calmMap.set(k, [g]); } };
+  const pier = p => add(p.x, p.y, p.x + p.dx*(PIER_LEN + 15), p.y + p.dy*(PIER_LEN + 15), (p.w || 18)/2 + 8);
+  HARBORS.forEach(h => pier(h.pier)); TOWN_PIERS.forEach(pier);
+  for (const is of ISLANDS) if (is.site){ const t = is.site; pier({x:t.shore.x - Math.cos(t.a)*12, y:t.shore.y - Math.sin(t.a)*12, dx:Math.cos(t.a), dy:Math.sin(t.a)}); } // a fortress's jetty: your landing once you hold it
+  for (const pt of PORTS){ for (const run of [pt.quay, ...pt.arms.map(q => q.pts)]) for (let i = 0; i + 1 < run.length; i++) add(run[i].x, run[i].y, run[i+1].x, run[i+1].y, pt.w/2); } }
+export function harborCalm(x, z){ if (!calmMap) buildCalm(); const L = calmMap.get(Math.floor(x/CB)*4096 + Math.floor(z/CB)); if (!L) return 1; let d = CALM.far;
+  for (const g of L){ const ex = g[2] - g[0], ey = g[3] - g[1], t = Math.max(0, Math.min(1, ((x - g[0])*ex + (z - g[1])*ey)/(ex*ex + ey*ey || 1))), q = Math.hypot(x - g[0] - ex*t, z - g[1] - ey*t) - g[4]; if (q < d) d = q; }
+  return CALM.min + (1 - CALM.min)*sstep(CALM.near, CALM.far, d); }
+export function waveAt(x, z, t){ return waveH(x, z, seaInfo(x, z).amp*harborCalm(x, z), t); }
 // The height of the water surface as drawn: the big swells plus the small chop on top (the same as swell() in scene.js).
 // Things lying on the water (wake foam) use this so they never sink under a little wave.
 export const shoreK = ld => Math.min(1, Math.max(0, (ld - 10)/150)); // calm water right by the shore (0) to full waves (1)
-export function waterY(x, z, t){ const k = shoreK(landDist(x, z)), A = seaInfo(x, z).amp*k, C = (1.8 + A*.15)*2*k;
+export function waterY(x, z, t){ const k = shoreK(landDist(x, z))*harborCalm(x, z), A = seaInfo(x, z).amp*k, C = (1.8 + A*.15)*2*k;
   const wx = warpX(x, z), wz = warpZ(x, z);
   return waveH(x, z, A, t) + (Math.sin(wx*.034 - wz*.021 + t*1.9)*.22 + Math.sin(wx*.018 + wz*.039 - t*1.6)*.18)*C; }

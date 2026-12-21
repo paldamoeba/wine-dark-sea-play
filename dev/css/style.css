@@ -1239,3 +1239,6 @@ body.menuon .toast{z-index:31}
 body .raid.near:active{transform:translate(-50%,2px)!important}
 /* P139 (Nicholas): the bag's money and supplies row always stays on one line on a phone */
 @media (max-width:480px){.res{flex-wrap:nowrap!important;gap:3px!important}.res .rb{flex:0 1 auto;min-width:0;padding-left:10px}.res .rbi{width:22px;height:22px}.res .rbi svg{width:21px;height:21px}.res .rbv{height:19px;padding:0 5px 0 13px}.res .rbv b{font-size:12px;white-space:nowrap}}
+
+/* P143: a leader's bar has no stage marks */
+.bossbar.lead .bar::before,.bossbar.lead .bar::after{display:none}.bossbar.lead{width:178px!important}.bossbar.lead b{white-space:nowrap}

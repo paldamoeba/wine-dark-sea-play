@@ -1,39 +1,40 @@
 // Screen UI: top bar, messages, zone banner, harbor and settings sheets.
-import {TROPHIES, has as hasTrophy, cupSVG, trophyCount} from './trophies.js?v=0ae32bb';
-import {comeBack, leave, load as netLoad, state as netState} from './online.js?v=0ae32bb';
-import {SHIPS, FISH, TUNING, QUALITY, CREW, GOD_BLESSINGS, TIMBER, WAREHOUSE, OMENS} from './config.js?v=0ae32bb';
-import {ZONES, MAP, ISLANDS, WORLD, CITIES, HARBORS, home, rival} from './world.js?v=0ae32bb';
-import {showRewarded, ads, adPrivacy, CONSENT_TEST, consentTest} from './ads.js?v=0ae32bb';
-import {APP, RELEASE, PUBLIC, G, shipName, ship, holdUsed, have, rank, save, saveSettings, resetSave, revealAll, lvl, pay, addMat, room, unload, used, capOf, LOADS, wareRoom, stat, gain} from './state.js?v=0ae32bb';
-import {colorHeld, unlockColor, colorName} from './colors.js?v=0ae32bb';
-import {CYCLE} from './daynight.js?v=0ae32bb';
-import {applyQuality, project, view, CAM_ANGLES, saverOn} from './scene.js?v=0ae32bb';
-import {swapBoat, refreshAllTrees} from './entities.js?v=0ae32bb';
-import {setZoom} from './input.js?v=0ae32bb';
-import {PAINTS, SAILS, GODS, SPECS} from './ships.js?v=0ae32bb';
-import {tutHTML} from './tutorial.js?v=0ae32bb';
-import {founded, blessing} from './crew.js?v=0ae32bb';
-import {WHALE} from './wildlife.js?v=0ae32bb';
-import {startStudy, startBuild, watchedVideo, checkYard, timeLeft, mmss} from './shipyard.js?v=0ae32bb';
-import {board, active, accept, decline, drop, deliver, canDeliver, progress, pillText, goal, collect} from './quests.js?v=0ae32bb';
-import {REQUESTS, GOALS, UPGRADES} from './config.js?v=0ae32bb';
-import {effectText, buy} from './upgrades.js?v=0ae32bb';
-import {fleetHTML} from './fleetpage.js?v=0ae32bb';
-import {myLevel} from './levels.js?v=0ae32bb';
-import {askName} from './naming.js?v=0ae32bb';
-import {FLAG_COST, RENAME_COST, flagHeld, stockLeft, takeStock, restock} from './menus.js?v=0ae32bb';
-import {awayHTML} from './menus.js?v=0ae32bb';
-import {GOOD_IC, WX_IC, harborHTML, bagHTML, councilHTML, repairCost, canBuyGood, tabs, tabBar, card, top, IC, sel, priceAt, catchValue, matPrice, matStep, matSell, goodPrice, goodSell} from './menus.js?v=0ae32bb';
-import {GOODS, WAR} from './config.js?v=0ae32bb';
-import {fly} from './fly.js?v=0ae32bb';
-import {combatState, missionFor, missionHelpers} from './combat.js?v=0ae32bb';
-import {launch, switchTo, hireCaptain, assignCaptain} from './fleet.js?v=0ae32bb';
-import {found as foundCity, skipBuild, upgrade as cityUpgrade, collect as cityCollect, harborOf, homeBase, cityReady} from './cities.js?v=0ae32bb';
-import {CITY} from './config.js?v=0ae32bb';
-import {RANKS} from './records.js?v=0ae32bb';
-import {W, KINDS} from './weather.js?v=0ae32bb';
-import {sfx, SND, STYLES, BATTLE, MIX, applyVolumes, playNow} from './audio.js?v=0ae32bb';
-import {setTimeOfDay} from './daynight.js?v=0ae32bb';
+import {TROPHIES, has as hasTrophy, cupSVG, trophyCount} from './trophies.js?v=481363e';
+import {comeBack, leave, load as netLoad, state as netState} from './online.js?v=481363e';
+import {SHIPS, FISH, TUNING, QUALITY, CREW, GOD_BLESSINGS, TIMBER, WAREHOUSE, OMENS} from './config.js?v=481363e';
+import {ZONES, MAP, ISLANDS, WORLD, CITIES, HARBORS, home, rival} from './world.js?v=481363e';
+import {showRewarded, ads, adPrivacy, CONSENT_TEST, consentTest} from './ads.js?v=481363e';
+import {APP, RELEASE, PUBLIC, G, shipName, ship, holdUsed, have, rank, save, saveSettings, resetSave, revealAll, lvl, pay, addMat, room, unload, used, capOf, LOADS, wareRoom, stat, gain} from './state.js?v=481363e';
+import {colorHeld, unlockColor, colorName} from './colors.js?v=481363e';
+import {CYCLE} from './daynight.js?v=481363e';
+import {applyQuality, project, view, CAM_ANGLES, saverOn} from './scene.js?v=481363e';
+import {swapBoat, refreshAllTrees} from './entities.js?v=481363e';
+import {setZoom} from './input.js?v=481363e';
+import {PAINTS, SAILS, GODS, SPECS} from './ships.js?v=481363e';
+import {tutHTML} from './tutorial.js?v=481363e';
+import {founded, blessing} from './crew.js?v=481363e';
+import {WHALE} from './wildlife.js?v=481363e';
+import {startStudy, startBuild, watchedVideo, checkYard, timeLeft, mmss} from './shipyard.js?v=481363e';
+import {board, active, accept, decline, drop, deliver, canDeliver, progress, pillText, goal, collect} from './quests.js?v=481363e';
+import {REQUESTS, GOALS, UPGRADES} from './config.js?v=481363e';
+import {effectText, buy} from './upgrades.js?v=481363e';
+import {fleetHTML} from './fleetpage.js?v=481363e';
+import {myLevel} from './levels.js?v=481363e';
+import {askName} from './naming.js?v=481363e';
+import {FLAG_COST, RENAME_COST, flagHeld, stockLeft, takeStock, restock} from './menus.js?v=481363e';
+import {awayHTML} from './menus.js?v=481363e';
+import {GOOD_IC, WX_IC, harborHTML, bagHTML, councilHTML, repairCost, canBuyGood, tabs, tabBar, card, top, IC, sel, priceAt, catchValue, matPrice, matStep, matSell, goodPrice, goodSell} from './menus.js?v=481363e';
+import {GOODS, WAR} from './config.js?v=481363e';
+import {fly} from './fly.js?v=481363e';
+import {combatState, missionFor, missionHelpers, warScore, fortsOf} from './combat.js?v=481363e';
+import {LEADERS} from './config.js?v=481363e';
+import {launch, switchTo, hireCaptain, assignCaptain} from './fleet.js?v=481363e';
+import {found as foundCity, skipBuild, upgrade as cityUpgrade, collect as cityCollect, harborOf, homeBase, cityReady} from './cities.js?v=481363e';
+import {CITY} from './config.js?v=481363e';
+import {RANKS} from './records.js?v=481363e';
+import {W, KINDS} from './weather.js?v=481363e';
+import {sfx, SND, STYLES, BATTLE, MIX, applyVolumes, playNow} from './audio.js?v=481363e';
+import {setTimeOfDay} from './daynight.js?v=481363e';
 
 const $ = id => document.getElementById(id);
 
@@ -168,6 +169,9 @@ setInterval(() => { if (sheet === 'port' && tabs.port === 'city' && G.dock && G.
 const sheetEl = $('sheet'); let sheet = null, resetArmed = false, fromPause = false;
 // the end of the voyage: a page with it in numbers
 document.addEventListener('chapterdone', () => openSheet('end'));
+let beatenSide = 'sparta'; // P143
+document.addEventListener('leaderdown', e => { beatenSide = e.detail; if (!sheet) openSheet('leader'); });
+document.addEventListener('warwon', () => openSheet('won'));
 export function openSheet(name){ if (!sheet) sfx('open'); sheet = name; fromPause = false; if (name === 'settings') tabs.set = 'game'; if (name === 'inv' && tabs.inv === 'jobs') G.S.questNew = false; G.sheetOpen = true; G.portOpen = name === 'port'; G.dest = null; resetArmed = false; render(); sheetEl.hidden = false; }
 function closeSheet(){ if (sheet) sfx('close'); sheet = null; fromPause = false; G.paused = false; document.body.classList.remove('sheeton'); G.sheetOpen = false; G.portOpen = false; sheetEl.hidden = true; save(); document.dispatchEvent(new Event('sheetclosed')); }
 export function openPort(){
@@ -177,7 +181,7 @@ export function openPort(){
 
 function render(){ const st = sheetEl.scrollTop;
   G.paused = sheet === 'pause' || fromPause;
-  sheetEl.innerHTML = sheet === 'pause' ? pauseHTML() : sheet === 'port' ? harborHTML(G.dock ? G.dock.h : HARBORS[0]) : sheet === 'tut' ? tutHTML(tutPage) : sheet === 'inv' ? bagHTML() : sheet === 'fleet' ? fleetHTML() : sheet === 'council' && G.council ? councilHTML(G.council) : sheet === 'end' ? endHTML() : sheet === 'away' ? awayHTML(awaySec) : sheet === 'log' ? `<div class="mtop">${top('Voyage log')}</div><div class="mbody">${logHTML()}</div>` : sheet === 'cups' ? `<div class="mtop">${top('Trophies')}</div><div class="mbody">${cupsHTML()}</div>` : settingsHTML();
+  sheetEl.innerHTML = sheet === 'pause' ? pauseHTML() : sheet === 'port' ? harborHTML(G.dock ? G.dock.h : HARBORS[0]) : sheet === 'tut' ? tutHTML(tutPage) : sheet === 'inv' ? bagHTML() : sheet === 'fleet' ? fleetHTML() : sheet === 'council' && G.council ? councilHTML(G.council) : sheet === 'end' ? endHTML() : sheet === 'leader' ? leaderHTML(beatenSide) : sheet === 'won' ? wonHTML() : sheet === 'away' ? awayHTML(awaySec) : sheet === 'log' ? `<div class="mtop">${top('Voyage log')}</div><div class="mbody">${logHTML()}</div>` : sheet === 'cups' ? `<div class="mtop">${top('Trophies')}</div><div class="mbody">${cupsHTML()}</div>` : settingsHTML();
   // P129: the pause menu and Settings are small cards over the sea (the Builder page stays a full page)
   sheetEl.classList.add('menu'); sheetEl.classList.toggle('pop', sheet === 'pause' || (sheet === 'settings' && tabs.set !== 'dev'));
   if (G.paused) document.body.classList.toggle('sheeton', !sheetEl.classList.contains('pop')); /* P131: while paused nothing else hides the HUD, so the level medal sat on top of the Voyage log, Trophies and Leaderboard pages */
@@ -224,8 +228,19 @@ function endHTML(){
     ${card('The pirate king is beaten', `<div class="endpic">${IC.ship}${IC.swords}${IC.star}</div>
       <p class="endtxt">Polycrates' black and gold flagship lies at the bottom of the sea, and the merchants of the Aegean sail safe again. From one little rowboat called ${shipName(0)} you built a fleet${S.crewName ? ` and the ${S.crewName}` : ''}.</p>
       <div class="stats big">${IC.ship} ${ships} ships · ${IC.coin} ${S.gold} drachmae · ${mins} min at sea</div>`)}
-    ${card('What next', '<p class="note">The Aegean is yours: keep fishing, trading and fighting as long as you like.</p><button class="btn gold wide" data-act="close">Keep sailing</button>')}</div>`;
+    ${card('What next', '<p class="note">Athens and Sparta still fight over the sea. Take their fortresses one by one, then beat each leader at home. The War page in your bag keeps count.</p><button class="btn gold wide" data-act="close">Keep sailing</button>')}</div>`;
 }
+
+// P143: a leader is beaten, and the end of the war
+function leaderHTML(s){ const L = LEADERS[s], c = CITIES[s].name, w = warScore(), n = fortsOf(s);
+  return `<div class="mtop">${top(`${L.title} is beaten`)}</div><div class="mbody">
+    ${card(`${c} attacks no more`, `<div class="endpic">${IC.swords}${IC.star}</div><p class="endtxt">${L.name}'s flagship is gone, and the fleet of ${c} stays home. Its fortresses fight only if you attack them.</p><div class="stats big">${IC.coin} +${L.prize.toLocaleString('en-US')} drachmae</div>`)}
+    ${card('What next', `<p class="note">${n ? `${c} still holds ${n} ${n === 1 ? 'fortress' : 'fortresses'}, striped on the chart. Take them one by one.` : `${c} has no fortress left.`} You hold ${w.forts} of ${w.of}, and ${w.leaders} of 3 leaders are beaten.</p><button class="btn gold wide" data-act="close">Keep sailing</button>`)}</div>`; }
+function wonHTML(){ const S = G.S, w = warScore(), mins = Math.round((S.playSeconds || 0)/60);
+  return `<div class="mtop">${top('The whole sea is yours')}</div><div class="mbody">
+    ${card('Master of the Aegean', `<div class="endpic">${IC.star}${IC.ship}${IC.star}</div><p class="endtxt">All ${w.of} fortresses fly your flag. The Pirate King, the King of Sparta and the Strategos of Athens are beaten, and it began with one little rowboat called ${shipName(0)}.</p>
+      <div class="stats big">${IC.coin} +${LEADERS.win.toLocaleString('en-US')} drachmae · ${mins} min at sea</div>`)}
+    ${card('What next', '<p class="note">The war is over and nobody attacks your cities any more. Fish, trade, build and explore as long as you like.</p><button class="btn gold wide" data-act="close">Keep sailing</button>')}</div>`; }
 
 // How to play: two pages, shown on a new game and from Settings.
 let tutPage = 0;

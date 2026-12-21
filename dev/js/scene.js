@@ -1,10 +1,10 @@
 // Renderer, camera, lights, water and weather.
-import {QUALITY, SHIPS} from './config.js?v=0ae32bb';
-import {seaInfo, sstep, landDist, shoreK, WEATHER_WAVES, WORLD} from './world.js?v=0ae32bb';
-import {G} from './state.js?v=0ae32bb';
-import {TOD, updateDayNight} from './daynight.js?v=0ae32bb';
-import {showGrass} from './grass.js?v=0ae32bb';
-import {SEA_LOOKS, seaUniforms, waterMaterial, bedMaterial} from './water.js?v=0ae32bb';
+import {QUALITY, SHIPS} from './config.js?v=481363e';
+import {seaInfo, sstep, landDist, shoreK, harborCalm, WEATHER_WAVES, WORLD} from './world.js?v=481363e';
+import {G} from './state.js?v=481363e';
+import {TOD, updateDayNight} from './daynight.js?v=481363e';
+import {showGrass} from './grass.js?v=481363e';
+import {SEA_LOOKS, seaUniforms, waterMaterial, bedMaterial} from './water.js?v=481363e';
 
 const T = window.THREE;
 export const canvas = document.getElementById('cv');
@@ -85,7 +85,7 @@ export function updateWater(){
   if (key === wKey) return; wKey = key;
   for (let i=0, v=0;i<p.length;i+=3, v++){
     const x = p[i] + ox, z = p[i+2] + oz, s = seaInfo(x, z);
-    const ld = landDist(x, z), sk = shoreK(ld); shore[v] = sk; land[v] = Math.max(0, Math.min(1, ld/340));
+    const ld = landDist(x, z), sk = shoreK(ld)*harborCalm(x, z); shore[v] = sk; land[v] = Math.max(0, Math.min(1, ld/340));
     amp[v] = s.amp/(WEATHER_WAVES.k || 1)*sk; // the waves die down right at the shore, so they never wash over the sand in jagged steps
     tmpC.copy(CSH).lerp(CSEA, s.k0).lerp(CST, s.k1); if (ld < 170) tmpC.lerp(CLAG, sstep(170, 0, ld)*.85); // light lagoon water near every shore: the crew fishes here
     tmpC.lerp(CCOLD, sstep(WORLD*.36, WORLD*.2, z)*.6); // colder, greyer water in the far north
