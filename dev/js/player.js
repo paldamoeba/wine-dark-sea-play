@@ -1,20 +1,20 @@
 // The player's boat: sailing, big waves, fishing, wood, salvage, and regrowth of the world.
-import {FISH, TUNING, SHORE_FISH, WILDLIFE, COMBAT, WRECK_SIZES, IRON, FORTS} from './config.js?v=481363e';
-import {SPECS} from './ships.js?v=481363e';
-import {WORLD, ISLANDS, SPOTS, WRECKS, SHOALS, shoalOn, START, HARBORS, TOWN_PIERS, PIER_LEN, zoneAt, stormDepth, pushOut, shoreDist, landDist, hullAground as hullAgroundW} from './world.js?v=481363e';
-import {G, ship, holdUsed, save, gain, lvl, putAboard, room, stat, shipTime, unload} from './state.js?v=481363e';
-import {W} from './weather.js?v=481363e';
-import {steering} from './input.js?v=481363e';
-import {toast, showZone} from './ui.js?v=481363e';
-import {refreshTrees, spawnWake, ICEBERGS} from './entities.js?v=481363e';
-import {LAIR_ROCKS} from './lair.js?v=481363e';
-import {startFish, stopFish} from './fishing.js?v=481363e';
-import {blessing, rowBoost, rowBurst, hasSail, catchRoll} from './crew.js?v=481363e';
-import {progress} from './quests.js?v=481363e';
-import {startSink} from './sinking.js?v=481363e';
-import {sfx} from './audio.js?v=481363e';
-import {ARENA} from './arena.js?v=481363e';
-import {ads, note} from './ads.js?v=481363e';
+import {FISH, TUNING, SHORE_FISH, WILDLIFE, COMBAT, WRECK_SIZES, IRON, FORTS} from './config.js?v=08a3c49';
+import {SPECS} from './ships.js?v=08a3c49';
+import {WORLD, ISLANDS, SPOTS, WRECKS, SHOALS, shoalOn, START, HARBORS, TOWN_PIERS, PIER_LEN, zoneAt, stormDepth, pushOut, shoreDist, landDist, hullAground as hullAgroundW} from './world.js?v=08a3c49';
+import {G, ship, holdUsed, sardineRoom, save, gain, lvl, putAboard, room, stat, shipTime, unload} from './state.js?v=08a3c49';
+import {W} from './weather.js?v=08a3c49';
+import {steering} from './input.js?v=08a3c49';
+import {toast, showZone} from './ui.js?v=08a3c49';
+import {refreshTrees, spawnWake, ICEBERGS} from './entities.js?v=08a3c49';
+import {LAIR_ROCKS} from './lair.js?v=08a3c49';
+import {startFish, stopFish} from './fishing.js?v=08a3c49';
+import {blessing, rowBoost, rowBurst, hasSail, catchRoll, catchAvg} from './crew.js?v=08a3c49';
+import {progress} from './quests.js?v=08a3c49';
+import {startSink} from './sinking.js?v=08a3c49';
+import {sfx} from './audio.js?v=08a3c49';
+import {ARENA} from './arena.js?v=08a3c49';
+import {ads, note} from './ads.js?v=08a3c49';
 
 // Hull gone: the boat goes down first (see sinking.js), then you wash up at Kallisto.
 export function sink(){
@@ -109,15 +109,17 @@ function gather(dt, sh){
     else if (is) cur = {type:'wood', ref:is, time:sh.woodTime*k};
     else {
       // only on a school that is out right now, and only once the boat has settled
+      // P145: near any island's shore the crew nets sardines; a glinting school that is out right now doubles each haul
       const sch = SHOALS.find(s => Math.hypot(s.x - S.x, s.y - S.y) < SHORE_FISH.range && shoalOn(s, G.t, SHORE_FISH.period[1], SHORE_FISH.on));
       G.still = (G.still || 0) + dt;
-      if (sch && G.still > SHORE_FISH.settle) cur = {type:'shore', ref:sch, time:sh.fishTime*SHORE_FISH.timeK*k/(1 + .4*G.stormK)}; // fish bite faster in a storm
+      if ((sch || landDist(S.x, S.y) < SHORE_FISH.near) && G.still > SHORE_FISH.settle) cur = {type:'shore', ref:sch || 'shore', school:!!sch, time:sh.fishTime*SHORE_FISH.timeK*k/(1 + .4*G.stormK)}; // fish bite faster in a storm
     }
   }
+  S.netting = !!(cur && cur.type === 'shore'); // P145: closing the game now keeps the crew fishing (fleet.js crewAway)
   if (!cur || cur.type !== 'fish') stopFish();
   if (!cur){ G.act = null; return; }
   // each kind has its own limit: fish in the hold, wood on deck
-  if (holdUsed() >= sh.hold && (cur.type === 'fish' || cur.type === 'shore')){ G.act = {full:true}; stopFish(); return; }
+  if ((cur.type === 'shore' ? sardineRoom() <= 0 : cur.type === 'fish' && holdUsed() > sh.hold - 1 + 1e-6)){ G.act = {full:true}; stopFish(); return; }
   if (!room('wood') && (cur.type === 'wood' || cur.type === 'wreck')){ if (!G.act || !G.act.full) fullTip('wood'); G.act = {full:true}; return; }
   if (cur.type === 'mine' && !room('iron')){ if (!G.act || !G.act.full) fullTip('iron'); G.act = {full:true}; return; }
   if (cur.type === 'fish'){ if (!G.fish || G.fish.ref !== cur.ref) startFish(cur.ref); G.act = null; return; }
@@ -127,7 +129,8 @@ function gather(dt, sh){
   if (act.p < 1) return;
   act.p = 0;
   const r = act.ref;
-  if (act.type === 'shore'){ const n = Math.min(catchRoll(), sh.hold - holdUsed()); S.cargo[SHORE_FISH.kind] += n; progress('catch', SHORE_FISH.kind, n); gain(SHORE_FISH.kind, n); } // a little fish pops up from the boat instead of a message
+  if (act.type === 'shore'){ const n = Math.min(SHORE_FISH.haul*catchRoll()*(act.school ? SHORE_FISH.school : 1), sardineRoom()); S.cargo[SHORE_FISH.kind] = (S.cargo[SHORE_FISH.kind] || 0) + n; progress('catch', SHORE_FISH.kind, n); gain(SHORE_FISH.kind, n);
+    if (sardineRoom() <= 0) toast(G.dock ? 'The hold is full' : 'The hold is full. Sell to a fish buyer in your bag, or at a harbor', 4); } // a little fish pops up from the boat instead of a message
   else if (act.type === 'mine'){ const n = putAboard('iron', IRON.perDig); sfx('hammer'); r.mine.stock--; if (n) gain('iron', n); stat('iron', n); }
   else if (act.type === 'wood'){ const n = putAboard('wood', TUNING.woodPerCut); sfx('chop'); r.stock--; refreshTrees(r); gain('wood', n); progress('wood', null, n); }
   else {
@@ -162,7 +165,7 @@ function regrow(dt){
   for (const s of SPOTS){
     s.life = (s.life ?? 150 + Math.random()*200) - dt;
     const far = Math.hypot(s.x - G.S.x, s.y - G.S.y) > 900;
-    if ((!s.stock && (s.regen += dt) > TUNING.spotRegen*3) || (s.life <= 0 && far)){ moveSpot(s); continue; }
+    if ((!s.stock && (s.regen += dt) > TUNING.spotMove) || (s.life <= 0 && far)){ moveSpot(s); continue; }
     if (s.stock && s.stock < TUNING.spotStock){ s.regen += dt; if (s.regen > TUNING.spotRegen){ s.stock++; s.regen = 0; } }
   }
   for (const i of ISLANDS) if (i.trees && i.stock < i.trees){ i.regen += dt; if (i.regen > TUNING.treeRegen){ i.stock++; i.regen = 0; refreshTrees(i); } }
@@ -310,4 +313,11 @@ export function updatePlayer(dt){
   // P55: back to the button (Nicholas preferred it): near a pier and slow, the "Enter harbor" button shows
   if (G.v >= TUNING.slowSpeed*2 || G.sheetOpen) return null;
   return HARBORS.find(h => pierDist(h.pier, S.x, S.y) < TUNING.dockRange) || null;
+}
+// P145: close the game while your crew nets sardines by an island and they keep at it for up to 8 hours, paid in drachmae:
+// SHORE_FISH.away of what the catch would fetch at Kallisto (no schools, no blessing). The drachmae go straight to you.
+export const crewAwayRate = () => Math.round(3600/(ship().fishTime*SHORE_FISH.timeK)*SHORE_FISH.haul*catchAvg()*FISH.sardine.price*SHORE_FISH.away);
+export function crewAway(){
+  const S = G.S, away = Math.min(SHORE_FISH.awayMax, Date.now()/1000 - (S.lastSeen || Infinity)); if (!S.netting || !(away > 60)) return 0;
+  const pay = Math.floor(crewAwayRate()*away/3600); S.gold += pay; return pay;
 }

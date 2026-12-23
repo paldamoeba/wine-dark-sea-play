@@ -2,9 +2,9 @@
 // Nicholas: "A fort you clear is yours: green on the war map at once. It pays nothing and cannot be attacked until you found a city
 // on it." The save keeps the islands whose fortress you cleared in S.held (a list of names; an old save simply has none). The
 // pirate free ports (S.freePorts, v1.0) count as yours too. Combat (combat.js holdFort) adds to the list; nothing takes from it yet.
-import {G} from './state.js?v=481363e';
-import {ISLANDS, WORLD, EXP_N, EXP_CELL} from './world.js?v=481363e';
-import {WAR_COLORS, FORTS} from './config.js?v=481363e';
+import {G} from './state.js?v=08a3c49';
+import {ISLANDS, WORLD, EXP_N, EXP_CELL} from './world.js?v=08a3c49';
+import {WAR_COLORS, FORTS} from './config.js?v=08a3c49';
 
 export const WAR_COL = WAR_COLORS;
 export const heldNames = () => [...new Set([...(G.S.held || []), ...(G.S.freePorts || [])])];

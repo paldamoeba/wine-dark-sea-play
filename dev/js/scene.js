@@ -1,10 +1,10 @@
 // Renderer, camera, lights, water and weather.
-import {QUALITY, SHIPS} from './config.js?v=481363e';
-import {seaInfo, sstep, landDist, shoreK, harborCalm, WEATHER_WAVES, WORLD} from './world.js?v=481363e';
-import {G} from './state.js?v=481363e';
-import {TOD, updateDayNight} from './daynight.js?v=481363e';
-import {showGrass} from './grass.js?v=481363e';
-import {SEA_LOOKS, seaUniforms, waterMaterial, bedMaterial} from './water.js?v=481363e';
+import {QUALITY, SHIPS} from './config.js?v=08a3c49';
+import {seaInfo, sstep, landDist, shoreK, harborCalm, WEATHER_WAVES, WORLD} from './world.js?v=08a3c49';
+import {G} from './state.js?v=08a3c49';
+import {TOD, updateDayNight} from './daynight.js?v=08a3c49';
+import {showGrass} from './grass.js?v=08a3c49';
+import {SEA_LOOKS, seaUniforms, waterMaterial, bedMaterial} from './water.js?v=08a3c49';
 
 const T = window.THREE;
 export const canvas = document.getElementById('cv');

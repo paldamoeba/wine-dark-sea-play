@@ -1,23 +1,23 @@
 // The harbor and bag screens: tabs with drawn icons, picture cards, costs shown as coins and logs.
 // ui.js owns opening, closing and the button actions; this file only draws.
-import {SHIPS, FISH, TUNING, CREW, GOD_BLESSINGS, TIMBER, LINEN, BRONZE, REQUESTS, GOALS, STARTER_GOALS, UPGRADES, CAPTAIN, GOODS, TRADE, WAR, FREEPORT, CAMPS, PIRATE_PLANS, PLANS, WAREHOUSE, RAM, IRON, COLORS, POWER} from './config.js?v=481363e';
-import {ISLANDS, CITIES, HARBORS, rival} from './world.js?v=481363e';
-import {G, ship, holdUsed, lvl, rank, have, canPay, wareCap, room as roomFor, used as usedOf, capOf, shipName, RELEASE} from './state.js?v=481363e';
-import {fleetBody, pinCard} from './fleetpage.js?v=481363e';
-import {myLevel} from './levels.js?v=481363e';
-import {PAINTS, SAILS, GODS, SPECS} from './ships.js?v=481363e';
-import {founded, blessing, fighters, men, layout} from './crew.js?v=481363e';
-import {planClues, wanted, missionFor, warScore, fortsOf, capitalStrength} from './combat.js?v=481363e';
-import {LEADERS} from './config.js?v=481363e';
-import {piecesOf, studied, allPieces, timeLeft, mmss, span} from './shipyard.js?v=481363e';
-import {board, active, canDeliver, goal, claims} from './quests.js?v=481363e';
-import {costOf, effectText, maxOf, ramMat, ramDmg, upKeys, powerKeys, powerCd, powerR, powerSeek} from './upgrades.js?v=481363e';
-import {colorHeld, colorInfo} from './colors.js?v=481363e';
-import {shipPortrait} from './portrait.js?v=481363e';
-import {owned, cantSwitch, captainOf, clock, tripPay, captainCost} from './fleet.js?v=481363e';
-import {cityOf, cityReady, buildLeft, foundCost, canFoundAt, upLevel, upCost, rateOf, cityRate, homeBase, yourHarbors, accrue, bank, full, hms, cityCount} from './cities.js?v=481363e';
-import {CITY} from './config.js?v=481363e';
-import {isHeld, leaderDown} from './war.js?v=481363e';
+import {SHIPS, FISH, TUNING, CREW, GOD_BLESSINGS, TIMBER, LINEN, BRONZE, REQUESTS, GOALS, STARTER_GOALS, UPGRADES, CAPTAIN, GOODS, TRADE, WAR, FREEPORT, CAMPS, PIRATE_PLANS, PLANS, WAREHOUSE, RAM, IRON, COLORS, POWER} from './config.js?v=08a3c49';
+import {ISLANDS, CITIES, HARBORS, rival} from './world.js?v=08a3c49';
+import {G, ship, holdUsed, holdShown, lvl, rank, have, canPay, wareCap, room as roomFor, used as usedOf, capOf, shipName, RELEASE} from './state.js?v=08a3c49';
+import {fleetBody, pinCard} from './fleetpage.js?v=08a3c49';
+import {myLevel} from './levels.js?v=08a3c49';
+import {PAINTS, SAILS, GODS, SPECS} from './ships.js?v=08a3c49';
+import {founded, blessing, fighters, men, layout} from './crew.js?v=08a3c49';
+import {planClues, wanted, missionFor, warScore, fortsOf, capitalStrength} from './combat.js?v=08a3c49';
+import {LEADERS, SHORE_FISH, SARDINES} from './config.js?v=08a3c49';
+import {piecesOf, studied, allPieces, timeLeft, mmss, span} from './shipyard.js?v=08a3c49';
+import {board, active, canDeliver, goal, claims} from './quests.js?v=08a3c49';
+import {costOf, effectText, maxOf, ramMat, ramDmg, upKeys, powerKeys, powerCd, powerR, powerSeek} from './upgrades.js?v=08a3c49';
+import {colorHeld, colorInfo} from './colors.js?v=08a3c49';
+import {shipPortrait} from './portrait.js?v=08a3c49';
+import {owned, cantSwitch, captainOf, clock, tripPay, captainCost} from './fleet.js?v=08a3c49';
+import {cityOf, cityReady, buildLeft, foundCost, canFoundAt, upLevel, upCost, rateOf, cityRate, homeBase, yourHarbors, accrue, bank, full, hms, cityCount} from './cities.js?v=08a3c49';
+import {CITY} from './config.js?v=08a3c49';
+import {isHeld, leaderDown} from './war.js?v=08a3c49';
 
 // P71: the flags of the two cities, on a pole: Athens' owl on cream, Sparta's lambda on red (the same flags their ships fly)
 export const cityFlag = c => { const A = c === 'athens', id = 'fl' + c, top = A ? '#fbf7ea' : '#c33a2e', low = A ? '#e4dcc4' : '#7f1d17', edge = A ? '#b8322a' : '#e6c27a';
@@ -272,12 +272,15 @@ export const top = (title, right) => `<div class="mhead"><div class="plank"><h1>
 const shortNum = v => typeof v === 'number' && v >= 10000 ? (v >= 1e6 ? (v/1e6).toFixed(1) + 'M' : (v/1e3).toFixed(v >= 1e5 ? 0 : 1) + 'k') : v;
 const rb = (icon, val, title, frac = null, cls = '', key = '') => `<span class="rb ${cls}" title="${title}" data-res="${key}"><span class="rbi">${icon}</span><span class="rbv">${frac !== null ? `<i style="width:${Math.min(100, frac*100)}%"></i>` : ''}<b>${shortNum(val)}</b></span></span>`;
 const res = () => { const used = holdUsed(), cap = ship().hold;
-  return `<div class="res">${rb(IC.coin, G.S.gold, 'Drachmae', null, 'gold', 'gold')}${rb(IC.wood, G.S.ware, 'Wood in the warehouse', null, '', 'wood')}${rb(IC.bronze, G.S.bronze || 0, 'Bronze in the warehouse', null, '', 'bronze')}${rb(IC.iron, G.S.iron || 0, 'Iron in the warehouse', null, '', 'iron')}${rb(IC.linen, G.S.linen || 0, 'Linen in the warehouse', null, '', 'linen')}${rb(IC.hold, `${used}/${cap}`, 'Hold', used/cap, used >= cap ? 'full' : '', 'hold')}</div>`; };
+  return `<div class="res">${rb(IC.coin, G.S.gold, 'Drachmae', null, 'gold', 'gold')}${rb(IC.wood, G.S.ware, 'Wood in the warehouse', null, '', 'wood')}${rb(IC.bronze, G.S.bronze || 0, 'Bronze in the warehouse', null, '', 'bronze')}${rb(IC.iron, G.S.iron || 0, 'Iron in the warehouse', null, '', 'iron')}${rb(IC.linen, G.S.linen || 0, 'Linen in the warehouse', null, '', 'linen')}${rb(IC.hold, `${holdShown()}/${cap}`, 'Hold', used/cap, used >= cap - 1e-6 ? 'full' : '', 'hold')}</div>`; };
 export const card = (title, body, cls = '') => `<section class="card ${cls}">${title ? `<h3>${title}</h3>` : ''}${body}</section>`;
 
 // ---- the harbor ----
-export const priceAt = (h, k) => Math.round(FISH[k].price*((h && h.prices[k]) || 1)*(blessing().price || 1));
-export const catchValue = h => Object.keys(FISH).reduce((sum, k) => sum + (G.S.cargo[k] || 0)*priceAt(h, k), 0);
+// P145: prices aren't rounded (a sardine is 0.1); what the whole catch pays is. h = null: a fish buyer at sea (SHORE_FISH.sea of the plain price)
+export const priceAt = (h, k) => FISH[k].price*(h ? (h.prices[k] || 1) : SHORE_FISH.sea)*(blessing().price || 1);
+export const catchValue = h => Math.floor(Object.keys(FISH).reduce((sum, k) => sum + (G.S.cargo[k] || 0)*priceAt(h, k), 0) + 1e-6);
+// a price as shown: sardines per 100
+export const priceText = (h, k) => k === 'sardine' ? `${+(priceAt(h, k)*SARDINES).toFixed(1)} per ${SARDINES}` : `${Math.round(priceAt(h, k))}`;
 // material prices at a harbor: wood per 10, bronze and linen each. Bronze only where a smith sells it (null otherwise).
 export const woodPrice = h => h.free ? FREEPORT.wood : TIMBER.at[h.is.name] || TIMBER.price;
 export const matPrice = (h, k) => k === 'wood' ? woodPrice(h) : k === 'linen' ? LINEN.at[h.is.name] || LINEN.price : k === 'iron' ? (h.free ? IRON.free : IRON.at[h.is.name] || null) : h.free ? BRONZE.free : BRONZE.at[h.is.name] || null;
@@ -303,8 +306,13 @@ export function harborHTML(h){
 // "While you were away": what each city paid, opened when the game starts after 10 minutes or more away
 export function awayHTML(sec){ accrue(); const b = bank(), h = Math.floor(sec/3600), m = Math.floor(sec % 3600/60);
   const rows = Object.entries(G.S.cities || {}).filter(([, c]) => (c.bank || 0) >= 1).map(([n, c]) => `<div class="job"><span class="jic">${IC.star}</span><div><b>${n}</b><small>${rateOf(n)} an hour${(c.bank || 0) >= rateOf(n)*CITY.hold/3600 - 1 ? ' · <b class="bad">treasury full</b>' : ''}</small></div><span class="reward">${chip(IC.coin, '+' + Math.floor(c.bank))}</span></div>`).join('');
-  return `<div class="mtop">${top(`While you were away<small>Gone ${h ? h + ' h ' : ''}${m} min · your cities kept working</small>`)}</div><div class="mbody">${card('Your cities paid', rows + `<div class="line">${IC.coin}<div><b>${b} drachmae in all</b><small>Each city keeps at most ${CITY.hold/3600} hours of pay.</small></div></div>
-    <div class="btnrow"><button class="btn gold" data-act="citycollect" ${b ? '' : 'disabled'}>Collect ${chip(IC.coin, '+' + b)}</button><button class="btn" data-act="citycollect2" ${b ? '' : 'disabled'}>${IC.play} Double it ${chip(IC.coin, '+' + (b + Math.min(b, CITY.videoMax)))}</button></div>`)}</div>`; }
+  // P145: also what your captains and your crew earned meanwhile (already paid: the captains' into the purse at Kallisto, the crew's to you). One video doubles it all, once.
+  const A = G.away || {}, cap = A.cap || 0, crew = A.crew || 0, extra = cap + crew, all = b + extra;
+  const line = (ic, name, sub, n) => `<div class="job"><span class="jic">${ic}</span><div><b>${name}</b><small>${sub}</small></div><span class="reward">${chip(IC.coin, '+' + n)}</span></div>`;
+  const more = (cap ? line(IC.ship, 'Your captains', 'Waiting in the purse at Kallisto', cap) : '') + (crew ? line(IC.fish(), 'Your crew kept fishing', `Paid to you · up to ${SHORE_FISH.awayMax/3600} hours`, crew) : '');
+  const w = [b && 'your cities', cap && 'your captains', crew && 'your crew'].filter(Boolean), what = w.length > 1 ? w.slice(0, -1).join(', ') + ' and ' + w[w.length - 1] : w[0];
+  return `<div class="mtop">${top(`While you were away<small>Gone ${h ? h + ' h ' : ''}${m} min · ${what || 'all quiet'} kept working</small>`)}</div><div class="mbody">${card('While you were away', rows + more + `<div class="line">${IC.coin}<div><b>${all} drachmae in all</b><small>${b ? `Each city keeps at most ${CITY.hold/3600} hours of pay. ` : ''}A video doubles it all once (up to ${CITY.videoMax} more).</small></div></div>
+    <div class="btnrow"><button class="btn gold" data-act="citycollect">${b ? `Collect ${chip(IC.coin, '+' + b)}` : 'Thanks'}</button><button class="btn" data-act="citycollect2" ${all ? '' : 'disabled'}>${IC.play} Double it ${chip(IC.coin, '+' + Math.min(all, CITY.videoMax))}</button></div>`)}</div>`; }
 function cityTabHTML(h){
   accrue(); const S = G.S, name = h.is.name, c = h.is.port ? null : cityOf(name), b = bank(), r = cityRate();
   const treasury = r || b ? card('City treasuries', `<div class="line">${IC.coin}<div><b>${b} drachmae waiting</b><small>Your cities pay ${r} an hour, also while the game is closed. Each keeps at most ${CITY.hold/3600} hours of pay${full() ? ': <b class="bad">one is full, collect it</b>' : ''}.</small></div></div>
@@ -323,8 +331,8 @@ function cityTabHTML(h){
 }
 function marketTab(h){
   const S = G.S, val = catchValue(h);
-  const tiles = Object.entries(FISH).map(([k, f]) => { const p = priceAt(h, k), best = p > f.price;
-    return `<div class="tile ${S.cargo[k] ? '' : 'dim'}">${best ? `<span class="badge">${IC.star}</span>` : ''}${IC.fish(FISH_COLOR[k])}<b>${f.label}</b><span class="n">${S.cargo[k] || 0}</span><span class="price">${chip(IC.coin, p)}</span></div>`; }).join('');
+  const tiles = Object.entries(FISH).map(([k, f]) => { const best = priceAt(h, k) > f.price + 1e-9;
+    return `<div class="tile ${S.cargo[k] ? '' : 'dim'}">${best ? `<span class="badge">${IC.star}</span>` : ''}${IC.fish(FISH_COLOR[k])}<b>${f.label}</b><span class="n">${S.cargo[k] || 0}</span><span class="price">${chip(IC.coin, priceText(h, k))}</span></div>`; }).join('');
   // materials: each line shows the price, what you have in the warehouse and buttons for a few amounts
   const mrow = (k, desc, amounts) => { const p = matPrice(h, k), st = matStep(k), cheap = k === 'wood' ? p < TIMBER.price : k === 'linen' ? p < LINEN.price : false;
     if (p === null) return '';
@@ -332,7 +340,7 @@ function marketTab(h){
     return `<div class="job"><span class="jic">${IC[k]}</span><div><b>${MAT_NAMES[k]}${cheap ? ' <span class="good">cheap here</span>' : ''}</b><small>${desc} · ${chip(IC.coin, p)} ${st > 1 ? `per ${st}` : 'each'} · you have ${have(k)} · <b class="${left ? '' : 'bad'}">${left ? `${left} for sale` : 'sold out'}</b></small></div><div class="btnrow tight">${amounts.map(btn).join('')}</div></div>`; };
   return card('Fish market', `<div class="tiles">${tiles}</div>
       <button class="btn gold wide" data-act="sell" ${val ? '' : 'disabled'}>${val ? `Sell the catch ${chip(IC.coin, '+' + val)}` : 'Nothing to sell'}</button>
-      ${Object.keys(FISH).some(k => priceAt(h, k) > FISH[k].price) ? `<p class="note">${IC.star} pays more here than anywhere else.</p>` : ''}`)
+      ${Object.keys(FISH).some(k => priceAt(h, k) > FISH[k].price + 1e-9) ? `<p class="note">${IC.star} pays more here than anywhere else.</p>` : ''}`)
     + tradeCard(h)
     + sellMatCard(h)
     + card('Building materials', `${restockRow(h)}${mrow('wood', 'For hulls, oars and upgrades', [10, 50])}${mrow('linen', 'For sails', [5, 20])}${mrow('bronze', 'For rams and arrowheads', [1, 5])}${mrow('iron', 'For warships and the warehouse', [1, 5])}
@@ -525,11 +533,12 @@ export function bagHTML(){
   return `<div class="mtop">${top('Your bag')}${res()}${tabBar(list, t, 'inv')}</div><div class="mbody">${body}</div>`;
 }
 function holdTab(){
-  const S = G.S, sh = ship(), used = holdUsed();
-  const tile = (icon, name, n, k) => `<div class="tile ${n ? '' : 'dim'}">${icon}<b>${name}</b><span class="n">${n}</span>${k && n ? `<button class="btn ghostdark small" data-act="toss" data-k="${k}">Throw 1</button>` : ''}</div>`;
+  const S = G.S, sh = ship(), used = holdUsed(), sea = catchValue(null);
+  const tile = (icon, name, n, k) => `<div class="tile ${n ? '' : 'dim'}">${icon}<b>${name}</b><span class="n">${n}</span>${k && n ? `<button class="btn ghostdark small" data-act="toss" data-k="${k}">Throw ${k === 'sardine' ? Math.min(n, SARDINES) : 1}</button>` : ''}</div>`;
   const gu = usedOf('goods'), gc = capOf('goods'), wu = S.cargo.wood || 0, bu = S.cargo.bronze || 0, lu = S.cargo.linen || 0;
-  return card(`Fish · ${used} of ${sh.hold}`, `${bar(used/sh.hold)}<div class="tiles">${Object.entries(FISH).map(([k, f]) => tile(IC.fish(FISH_COLOR[k]), f.label, S.cargo[k] || 0, k)).join('')}</div>
-      <p class="note">Sell fish at any harbor.</p>`)
+  return card(`Fish · ${holdShown()} of ${sh.hold}`, `${bar(used/sh.hold)}<div class="tiles">${Object.entries(FISH).map(([k, f]) => tile(IC.fish(FISH_COLOR[k]), f.label, S.cargo[k] || 0, k)).join('')}</div>
+      ${G.dock ? '' : `<button class="btn gold wide" data-act="sellsea" ${sea ? '' : 'disabled'}>${sea ? `Sell to a fish buyer ${chip(IC.coin, '+' + sea)}` : 'Nothing to sell'}</button>`}
+      <p class="note">${SARDINES} sardines fill one space; a tuna or swordfish takes a whole one. A fish buyer at sea pays ${Math.round(SHORE_FISH.sea*100)}% of the price; every harbor pays it all.</p>`)
     + card('Aboard', `<div class="tiles">${tile(IC.wood, 'Wood', wu)}${tile(IC.bronze, 'Bronze', bu)}${tile(IC.iron, 'Iron', S.cargo.iron || 0)}${tile(IC.linen, 'Linen', lu)}</div><p class="note">Each kind has its own space. Dock at any harbor and it's shipped to the Kallisto warehouse.</p>`)
     + card(`Trade goods · ${gu} of ${gc}`, `${bar(gu/gc)}<div class="tiles">${Object.entries(GOODS).map(([k, g]) => tile(GOOD_IC(k), g.label, S.cargo[k] || 0, S.cargo[k] ? k : null)).join('')}</div>`)
     + card(`Warehouse at Kallisto · level ${(S.wareLv || 0) + 1}`, `<div class="tiles">${tile(IC.wood, 'Wood', `${S.ware}/${wareCap('wood')}`)}${tile(IC.bronze, 'Bronze', `${S.bronze || 0}/${wareCap('bronze')}`)}${tile(IC.iron, 'Iron', `${S.iron || 0}/${wareCap('iron')}`)}${tile(IC.linen, 'Linen', `${S.linen || 0}/${wareCap('linen')}`)}</div>`);

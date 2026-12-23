@@ -1,11 +1,11 @@
 // Fishing minigame: a needle spins around a ring over your boat. Tap (or press Space) while it is in the green part.
 // Bigger fish have a smaller green part and a faster needle (see FISH in config.js).
-import {FISH} from './config.js?v=481363e';
-import {G, ship, holdUsed, save, gain} from './state.js?v=481363e';
-import {toast} from './ui.js?v=481363e';
-import {blessing, catchRoll} from './crew.js?v=481363e';
-import {progress} from './quests.js?v=481363e';
-import {sfx} from './audio.js?v=481363e';
+import {FISH} from './config.js?v=08a3c49';
+import {G, ship, holdUsed, save, gain} from './state.js?v=08a3c49';
+import {toast} from './ui.js?v=08a3c49';
+import {blessing} from './crew.js?v=08a3c49';
+import {progress} from './quests.js?v=08a3c49';
+import {sfx} from './audio.js?v=08a3c49';
 
 const TAU = Math.PI*2;
 const angDiff = (a, b) => ((a - b + Math.PI*3) % TAU) - Math.PI;
@@ -27,10 +27,10 @@ export function updateFish(dt){
 function tap(){
   const F = G.fish; if (!F || F.cool > 0 || G.sheetOpen) return;
   const S = G.S, kind = F.ref.kind;
-  if (holdUsed() >= ship().hold){ toast('Your hold is full'); return; }
+  if (holdUsed() > ship().hold - 1 + 1e-6){ toast('Your hold is full'); return; } // a big fish needs a whole space
   F.next = true; F.flash = 1;
   if (Math.abs(angDiff(F.ang, F.g)) < F.size/2){
-    const n = Math.min(catchRoll(), ship().hold - holdUsed()); // P67: every hand aboard pulls on the net
+    const n = 1; // P145: one big fish per catch (it's worth much more now); the crew's nets are for sardines
     S.cargo[kind] += n; F.ref.stock--; F.ok = true; F.cool = .55; progress('catch', kind, n); sfx('catch');
     gain(kind, n);
     if (F.ref.stock <= 0){ toast('The fish have moved on', 2); G.fish = null; }

@@ -48,14 +48,21 @@ export const SHIPS = [
 ];
 
 // spin = needle speed (radians per second), green = size of the green part (degrees). Bigger fish: faster, smaller.
+// P145 (v1.1 fishing): sardines come by the hundreds (100 fill one hold space) and are priced each: 0.1 = 10 drachmae per 100.
+// Tuna and swordfish are the big, rare fish of the dial game: one per catch, one hold space each, worth much more.
+// job = the old price, so request-board jobs pay what they used to.
 export const FISH = {
-  sardine: {price:3, label:'Sardine', spin:3.4, green:80},
-  tuna:    {price:8, label:'Tuna',    spin:5.2, green:46},
-  swordfish:{price:16, label:'Swordfish', spin:6.4, green:34},
+  sardine: {price:.1, job:.1, label:'Sardine', spin:3.4, green:80},
+  tuna:    {price:40, job:8, label:'Tuna',    spin:5.2, green:46},
+  swordfish:{price:90, job:16, label:'Swordfish', spin:6.4, green:34},
 };
+export const SARDINES = 100; // sardines in one hold space
 // Sardines are caught by the crew in the light water near any shore (no minigame). Bubbling spots hold the big fish.
 // Schools of sardines glint in the light water near shores. Each comes and goes; stop on one and the crew fishes.
-export const SHORE_FISH = {kind:'sardine', timeK:1.8, range:110, settle:1.2, period:[60, 120], on:.45};
+// P145: stop within `near` of any island's shore and the crew hauls in `haul` × their catch (1 to 5) every fishTime × timeK seconds.
+// A glinting school (range) doubles each haul. sea = what a fish buyer at sea pays (of the price). Closing the game while the crew
+// nets keeps them fishing for up to awayMax seconds at `away` of the Kallisto price, paid in drachmae.
+export const SHORE_FISH = {kind:'sardine', timeK:1.5, haul:7, near:250, school:2, range:110, settle:1.2, period:[60, 120], on:.45, sea:.7, away:.25, awayMax:8*3600};
 // The whale: sail close to it for Poseidon's blessing.
 export const WILDLIFE = {whaleFirst:[180, 320], whaleEvery:[480, 840], whaleNear:280, blessSeconds:120, blessSpeed:1.2, blessWork:.7,
   dolphinEvery:[420, 780],
@@ -91,7 +98,7 @@ export const OMENS = {
 export const OMEN = {seconds:150, life:240, reach:75, first:[70, 130], every:[140, 280], dist:[700, 1700]};
 // First voyages: shown one at a time under the top bar. t = what counts, n = how many, gold = reward.
 export const GOALS = [
-  {t:'catch', kind:'sardine', n:3, gold:5, text:'Catch 3 sardines on glinting water'},
+  {t:'catch', kind:'sardine', n:100, gold:5, text:'Stop beside an island and catch 100 sardines'},
   {t:'sell', n:1, gold:5, text:'Sell your catch at Kallisto harbor'},
   {t:'wood', n:12, gold:6, text:'Cut 12 wood beside the cypress trees'},
   {t:'salvage', n:10, gold:8, text:'Salvage 10 wood from a wreck'},
@@ -177,9 +184,9 @@ export const RAM = {mats:[{name:'Wood', color:'#8a5a30', k:1, cost:1}, {name:'Br
 
 // Captains: hire one for a ship you're not sailing and it goes out fishing on its own, bringing back gold.
 // One trip: tripSeconds at sea, then restSeconds moored at Kallisto. Pay per trip = hold × perHold, plus 4% per upgrade level on that ship.
-// P65: much less money (about a quarter per hour), and they keep working for 2 hours after you close the game (offline).
+// P65: much less money (about a quarter per hour), and they keep working for 8 hours after you close the game (offline; was 2 until P145).
 export const CAPTAIN = {cost:500, step:250, // P84 (Nicholas): 500, 750, 1000, then 250 more for each one after
-  tripSeconds:300, restSeconds:60, perHold:1, perLevel:.04, offline:7200,
+  tripSeconds:300, restSeconds:60, perHold:1, perLevel:.04, offline:8*3600, // P145 (Nicholas): 8 hours, like the cities
   names:['Captain Dion', 'Captain Hero', 'Captain Lysias', 'Captain Ione', 'Captain Polybos', 'Captain Thaleia']};
 
 // Forts on island shores: Spartan, Athenian or pirate. They shoot at you when hostile (pirates always; a city's fort once you
@@ -300,7 +307,8 @@ export const REVEAL = {sail:1500, start:2600, camp:3200, fort:4200, map:1700};
 export const MUSIC_REST = {short:[45, 90], medium:[120, 240], long:[300, 540]};
 export const TUNING = {
   spotStock: 3,          // fish per fishing spot
-  spotRegen: 14,         // seconds to regrow one fish
+  spotRegen: 120,        // seconds to regrow one fish (P145: big fish are rare; was 14)
+  spotMove: 42,          // an emptied spot moves on after this
   treeRegen: 25,         // seconds to regrow one tree
   wreckStock: 6,         // salvage pulls per wreck
   wreckRespawn: 90,      // seconds until a new wreck washes in (sizes: WRECK_SIZES below)

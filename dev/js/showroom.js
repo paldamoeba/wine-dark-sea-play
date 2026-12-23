@@ -1,19 +1,19 @@
 // The showroom: every 3D model in the game on one calm sea, to look at from all sides, under different lights.
 // Uses the game's own builders, so what you see here is exactly what sails in the game.
-import {buildShip, animateShip, SPECS, person, beanGeo, cuteHead, mat, setTorches, HELMETS, statue, flicker} from './ships.js?v=481363e';
-import {makePost} from './glow.js?v=481363e';
-import {SOUNDS, STYLES, BATTLE, SONGBOOK, sfx, updateAudio, testMusic, stopMusic, startAudio} from './audio.js?v=481363e';
-import {buildColossus, marbleColossus, buildFortress, buildGladiator, buildCamp} from './monuments.js?v=481363e';
-import {buildArena} from './arenabuild.js?v=481363e';
-import {IDEAS} from './shipideas.js?v=481363e';
-import {makeFire, updateFire} from './fire.js?v=481363e';
-import {updateSmoke} from './smoke.js?v=481363e';
-import {addGrass, updateGrass} from './grass.js?v=481363e';
-import {makeWind} from './seafx.js?v=481363e';
-import {seaUniforms, waterMaterial, bedMaterial, swellAt, SEA_LOOKS} from './water.js?v=481363e';
-import {ISLANDS, CITIES, WORLD, landDist, shoreK, islandHeights, siteClear, inPoly, rng} from './world.js?v=481363e';
-import {CAMPS, FORTS, QUALITY} from './config.js?v=481363e';
-import {slab, WIN_MAT, cypress, roundTree, CYPRESS_TINTS, ROUND_TINTS, house, temple, farm, gull, whaleModel, dolphinModel, krakenModel, icebergModel, wreckModel, fishModel, mineModel} from './models.js?v=481363e';
+import {buildShip, animateShip, SPECS, person, beanGeo, cuteHead, mat, setTorches, HELMETS, statue, flicker} from './ships.js?v=08a3c49';
+import {makePost} from './glow.js?v=08a3c49';
+import {SOUNDS, STYLES, BATTLE, SONGBOOK, sfx, updateAudio, testMusic, stopMusic, startAudio} from './audio.js?v=08a3c49';
+import {buildColossus, marbleColossus, buildFortress, buildGladiator, buildCamp} from './monuments.js?v=08a3c49';
+import {buildArena} from './arenabuild.js?v=08a3c49';
+import {IDEAS} from './shipideas.js?v=08a3c49';
+import {makeFire, updateFire} from './fire.js?v=08a3c49';
+import {updateSmoke} from './smoke.js?v=08a3c49';
+import {addGrass, updateGrass} from './grass.js?v=08a3c49';
+import {makeWind} from './seafx.js?v=08a3c49';
+import {seaUniforms, waterMaterial, bedMaterial, swellAt, SEA_LOOKS} from './water.js?v=08a3c49';
+import {ISLANDS, CITIES, WORLD, landDist, shoreK, islandHeights, siteClear, inPoly, rng} from './world.js?v=08a3c49';
+import {CAMPS, FORTS, QUALITY} from './config.js?v=08a3c49';
+import {slab, WIN_MAT, cypress, roundTree, CYPRESS_TINTS, ROUND_TINTS, house, temple, farm, gull, whaleModel, dolphinModel, krakenModel, icebergModel, wreckModel, fishModel, mineModel} from './models.js?v=08a3c49';
 
 const T = window.THREE, $ = id => document.getElementById(id);
 const renderer = new T.WebGLRenderer({canvas:$('stage'), antialias:true});
@@ -201,7 +201,7 @@ const SOUND_SCENES = [
 ];
 const SOUND_INFO = {
   click:'Every button gives a soft tap.', open:'A menu opens.', close:'A menu closes.', coin:'A coin from a wreck or a crate.', coins:'Selling fish or goods, getting paid for a job.',
-  fish:'A sardine comes aboard.', catch:'You landed a tuna or swordfish in the fishing game.', miss:'The fish got away.', wood:'Wood comes aboard.', chop:'Your crew cuts a tree.',
+  fish:'Sardines come aboard.', catch:'You landed a tuna or swordfish in the fishing game.', miss:'The fish got away.', wood:'Wood comes aboard.', chop:'Your crew cuts a tree.',
   bow:'Each archer looses an arrow.', thud:'An arrow hits a ship.', plop:'An arrow misses and drops in the sea.', hurt:'Something hits your ship.', volley:'Every archer fires at once.',
   catapult:'A fortress catapult throws a stone.', bigsplash:'The stone lands in the sea.', ram:'Your ram hits a ship head-on.', bump:'Two ships bump.', crash:'A ship breaks apart and sinks.',
   sink:'Your own ship goes down.', bubbles:'Bubbles from a sinking ship.', bell:'The harbor bell as you come in to dock.', horn:'A war horn when you raid a ship, or a navy ship sees a crime.',

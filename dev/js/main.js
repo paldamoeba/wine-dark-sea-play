@@ -1,10 +1,10 @@
 // Starts the game and runs the frame loop.
-import {AUTO_QUALITY} from './config.js?v=481363e';
-import {zoneAt} from './world.js?v=481363e';
-import {G, load, loadSettings, saveSettings, startAutosave, reveal} from './state.js?v=481363e';
-import {REVEAL} from './config.js?v=481363e';
+import {AUTO_QUALITY} from './config.js?v=08a3c49';
+import {zoneAt} from './world.js?v=08a3c49';
+import {G, load, loadSettings, saveSettings, startAutosave, reveal} from './state.js?v=08a3c49';
+import {REVEAL} from './config.js?v=08a3c49';
 import './picker.js'; // P84: in-game pages instead of the phone's dropdown lists
-import {accrue, bank} from './cities.js?v=481363e';
+import {accrue, bank} from './cities.js?v=08a3c49';
 
 // P65: the main menu comes first, unless it just sent us here to start a voyage
 const GO = 'wine-dark-sea-go'; let skipMenu = false;
@@ -14,44 +14,44 @@ load();
 loadSettings();
 
 // P73: while the rest loads, the player's own ship sails on the loading screen
-const {startBootShip} = await import('./bootship.js?v=481363e');
+const {startBootShip} = await import('./bootship.js?v=08a3c49');
 const boot = startBootShip();
 await boot.breathe();
 
 // These modules build the scene and wire up the UI as they load, so they come after the save is in.
-const {updateClouds} = await import('./clouds.js?v=481363e'); await boot.breathe();
-const {updateWakes} = await import('./wakes.js?v=481363e'); await boot.breathe();
-const {renderer, scene, camera, applyQuality, applyZoom, resize, updateWater, updateCamera, updateWeather, renderFrame, setGust, saverOn} = await import('./scene.js?v=481363e'); await boot.breathe();
-const {swapBoat, refreshAllTrees, animateEntities, showFleet} = await import('./entities.js?v=481363e'); await boot.breathe();
-const {updateUI, showZone, toast, openTutorial} = await import('./ui.js?v=481363e'); await boot.breathe();
-const {updatePlayer} = await import('./player.js?v=481363e'); await boot.breathe();
-const {updateCombat, combatState} = await import('./combat.js?v=481363e'); await boot.breathe();
-const {updateFish} = await import('./fishing.js?v=481363e'); await boot.breathe();
-const {updateTowns} = await import('./town.js?v=481363e'); await boot.breathe();
-const {updateWildlife} = await import('./wildlife.js?v=481363e'); await boot.breathe();
-const {updateQuests} = await import('./quests.js?v=481363e'); await boot.breathe();
-const {updateFleet} = await import('./fleet.js?v=481363e'); await boot.breathe();
-const {updateArena} = await import('./arena.js?v=481363e'); await boot.breathe();
-const {trophyTick} = await import('./trophies.js?v=481363e'), {sfx: playSfx} = await import('./audio.js?v=481363e');
-const {updateWeather: weatherTick, W} = await import('./weather.js?v=481363e'); await boot.breathe();
-const {drawOverlay, resizeOverlay} = await import('./overlay.js?v=481363e'); await boot.breathe();
-const {mapTick} = await import('./map.js?v=481363e'); await boot.breathe();
-const {updateSounds} = await import('./sounds.js?v=481363e'); await boot.breathe();
-const {initNight} = await import('./daynight.js?v=481363e'); await boot.breathe();
-const {updateSmoke} = await import('./smoke.js?v=481363e'); await boot.breathe();
-const {updateGrass} = await import('./grass.js?v=481363e'); await boot.breathe();
-const {addBubbles, updateBubbles, makeWind} = await import('./seafx.js?v=481363e'); await boot.breathe();
-const {updateOmens} = await import('./omens.js?v=481363e'); await boot.breathe();
-const {updateCrewLines} = await import('./crewlines.js?v=481363e');
-await import('./native.js?v=481363e');
-import('./ads.js?v=481363e').then(m => setTimeout(m.initAds, 1500)); // P87: the consent form (Europe, UK, some US states) and the first video, once the game is up
-const {updateGuide} = await import('./guide.js?v=481363e'); await boot.breathe();
+const {updateClouds} = await import('./clouds.js?v=08a3c49'); await boot.breathe();
+const {updateWakes} = await import('./wakes.js?v=08a3c49'); await boot.breathe();
+const {renderer, scene, camera, applyQuality, applyZoom, resize, updateWater, updateCamera, updateWeather, renderFrame, setGust, saverOn} = await import('./scene.js?v=08a3c49'); await boot.breathe();
+const {swapBoat, refreshAllTrees, animateEntities, showFleet} = await import('./entities.js?v=08a3c49'); await boot.breathe();
+const {updateUI, showZone, toast, openTutorial} = await import('./ui.js?v=08a3c49'); await boot.breathe();
+const {updatePlayer} = await import('./player.js?v=08a3c49'); await boot.breathe();
+const {updateCombat, combatState} = await import('./combat.js?v=08a3c49'); await boot.breathe();
+const {updateFish} = await import('./fishing.js?v=08a3c49'); await boot.breathe();
+const {updateTowns} = await import('./town.js?v=08a3c49'); await boot.breathe();
+const {updateWildlife} = await import('./wildlife.js?v=08a3c49'); await boot.breathe();
+const {updateQuests} = await import('./quests.js?v=08a3c49'); await boot.breathe();
+const {updateFleet} = await import('./fleet.js?v=08a3c49'); await boot.breathe();
+const {updateArena} = await import('./arena.js?v=08a3c49'); await boot.breathe();
+const {trophyTick} = await import('./trophies.js?v=08a3c49'), {sfx: playSfx} = await import('./audio.js?v=08a3c49');
+const {updateWeather: weatherTick, W} = await import('./weather.js?v=08a3c49'); await boot.breathe();
+const {drawOverlay, resizeOverlay} = await import('./overlay.js?v=08a3c49'); await boot.breathe();
+const {mapTick} = await import('./map.js?v=08a3c49'); await boot.breathe();
+const {updateSounds} = await import('./sounds.js?v=08a3c49'); await boot.breathe();
+const {initNight} = await import('./daynight.js?v=08a3c49'); await boot.breathe();
+const {updateSmoke} = await import('./smoke.js?v=08a3c49'); await boot.breathe();
+const {updateGrass} = await import('./grass.js?v=08a3c49'); await boot.breathe();
+const {addBubbles, updateBubbles, makeWind} = await import('./seafx.js?v=08a3c49'); await boot.breathe();
+const {updateOmens} = await import('./omens.js?v=08a3c49'); await boot.breathe();
+const {updateCrewLines} = await import('./crewlines.js?v=08a3c49');
+await import('./native.js?v=08a3c49');
+import('./ads.js?v=08a3c49').then(m => setTimeout(m.initAds, 1500)); // P87: the consent form (Europe, UK, some US states) and the first video, once the game is up
+const {updateGuide} = await import('./guide.js?v=08a3c49'); await boot.breathe();
 addBubbles(scene); const WIND3D = makeWind(scene);
 const seaFx = dt => { updateGuide(dt); updateBubbles(); WIND3D.update(dt, W.windA, W.windK, G.cam.x, G.cam.y, G.night); setGust(W.windA, W.windK); };
-const {updateFortWatch} = await import('./fortwatch.js?v=481363e'); await boot.breathe();
-const {openMenu} = await import('./mainmenu.js?v=481363e'); await boot.breathe();
-const {offlineEarnings} = await import('./fleet.js?v=481363e'); await boot.breathe();
-const {askName, checkNames} = await import('./naming.js?v=481363e'); await boot.breathe();
+const {updateFortWatch} = await import('./fortwatch.js?v=08a3c49'); await boot.breathe();
+const {openMenu} = await import('./mainmenu.js?v=08a3c49'); await boot.breathe();
+const {offlineEarnings} = await import('./fleet.js?v=08a3c49'); const {crewAway} = await import('./player.js?v=08a3c49'); await boot.breathe();
+const {askName, checkNames} = await import('./naming.js?v=08a3c49'); await boot.breathe();
 
 // P74: the game got much lighter, so a phone that was moved down to lower graphics earlier gets to try again, once
 if (G.settings.perfV !== 74){ G.settings.perfV = 74; if (G.settings.quality === 'auto') G.settings.detected = null; saveSettings(); }
@@ -67,8 +67,9 @@ if (G.settings.dev.fleet) showFleet(true);
 refreshAllTrees();
 document.getElementById('hint').hidden = !G.S.hint;
 G.curZone = zoneAt(G.S.x, G.S.y);
-// P65: captains kept fishing while the game was closed (up to 2 hours): their pay waits in the purse at Kallisto
-const awayPay = offlineEarnings();
+// P65: captains kept fishing while the game was closed (up to 8 hours since P145): their pay waits in the purse at Kallisto
+const awayPay = offlineEarnings(), crewPay = crewAway();
+G.away = {cap:awayPay, crew:crewPay}; // P145: shown on the While you were away page; its video doubles these too, once
 // P140: your cities paid while you were away (their treasuries hold up to 8 hours); collect at any of your harbors
 const awaySec = Date.now()/1000 - (G.S.lastSeen || Date.now()/1000), cityAway = (accrue(), bank());
 startAutosave();
@@ -78,8 +79,10 @@ function startVoyage(){ if (startedOnce) return; startedOnce = true; G.noSave = 
   // P70: first the boat gets a name, then a new game shows the how-to-play pages
   const pages = () => { if (G.S.hint && !G.S.tutSeen){ G.S.tutSeen = true; openTutorial(); } G.voyageOn = true; };
   if (!(G.S.names || {})[G.S.tier] && (!window.__TEST || __TEST.get('askname'))) askName(G.S.tier, pages); else pages();
-  showZone(G.curZone); if (awayPay) setTimeout(() => toast(`Captains' purse +${awayPay}`, 4), 1200);
-  if (cityAway && awaySec > 600) setTimeout(() => document.dispatchEvent(new CustomEvent('cityaway', {detail:awaySec})), awayPay ? 4800 : 1500); } // P140: the While you were away page
+  const page = (cityAway || awayPay || crewPay) && awaySec > 600;
+  showZone(G.curZone); if (awayPay && !page) setTimeout(() => toast(`Captains' purse +${awayPay}`, 4), 1200);
+  if (crewPay && !page) setTimeout(() => toast(`Your crew kept fishing: +${crewPay}`, 4), 2400);
+  if (page) setTimeout(() => document.dispatchEvent(new CustomEvent('cityaway', {detail:awaySec})), 1500); } // P140: the While you were away page
 
 // Auto graphics: on the first run, watch the frame rate for a few seconds and drop to Low if it is choppy.
 G.autoCheck = G.settings.quality === 'auto' && !G.settings.detected;
@@ -143,7 +146,7 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 await boot.hold(1800); // long enough to see her, even on a quick load
-const {realizeAllNear} = await import('./combat.js?v=481363e'), {mergeNearIslands} = await import('./entities.js?v=481363e');
+const {realizeAllNear} = await import('./combat.js?v=08a3c49'), {mergeNearIslands} = await import('./entities.js?v=08a3c49');
 realizeAllNear(2000); mergeNearIslands(2600, true); // what you can see straight away is ready before the first frame
 await boot.breathe();
 if (skipMenu) startVoyage(); else openMenu(startVoyage);

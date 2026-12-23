@@ -1,10 +1,10 @@
 // P122 crew moments: a short line from your crew the first time something happens. Words only: each line is said once per
 // voyage (S.said), never over another message, never in a menu, and never in the rowboat (you are alone in it).
-import {G, ship, holdUsed} from './state.js?v=481363e';
-import {toast, toastBusy} from './ui.js?v=481363e';
-import {W} from './weather.js?v=481363e';
-import {sfx} from './audio.js?v=481363e';
-import {zoneAt} from './world.js?v=481363e';
+import {G, ship, holdUsed} from './state.js?v=08a3c49';
+import {toast, toastBusy} from './ui.js?v=08a3c49';
+import {W} from './weather.js?v=08a3c49';
+import {sfx} from './audio.js?v=08a3c49';
+import {zoneAt} from './world.js?v=08a3c49';
 
 const LINES = [
   ['hurt',  S => S.hull > 0 && S.hull < ship().hull*.3, 'She is taking water, captain! Make for a harbor.'],
@@ -15,7 +15,7 @@ const LINES = [
   ['night', () => (G.night || 0) > .85, 'Light the lamp. Raiders love the dark.'],
   ['dawn',  S => (S.said || []).includes('night') && (G.night || 0) < .15, 'Rosy-fingered dawn. We made it through the night.'],
   ['open',  S => zoneAt(S.x, S.y) === 2, 'No land in sight. This is deep water, captain.'],
-  ['full',  () => holdUsed() >= ship().hold, 'The hold is full. Time to find a market.'],
+  ['full',  () => holdUsed() >= ship().hold - 1e-6, 'The hold is full. A fish buyer will take it at sea, or try a harbor.'],
   ['calm',  () => W.kind === 'calm' && W.windK < .2 && G.v > 30, 'Not a breath of wind. Out oars, lads.'],
   ['rich',  S => (S.gold || 0) >= 1000, 'A thousand drachmas! Wine for everyone tonight.'],
 ];

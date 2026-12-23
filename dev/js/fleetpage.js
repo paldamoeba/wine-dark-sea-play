@@ -1,17 +1,17 @@
 // P70: the Fleet page: every ship you own and every ship you could own, with all there is to know about each.
 // Open it from the toolbar anywhere; changing ship, captains and the shipwrights' work still happen at Kallisto. Also: pinning a ship.
-import {SHIPS, PLANS, CAPTAIN, UPGRADES} from './config.js?v=481363e';
-import {G, ship, lvl, shipName, capOf, CARRY} from './state.js?v=481363e';
-import {IC, card, top, tabBar, tabs, shipImg, bar, chip, peg, yardAct, RENAME_COST, crewCards} from './menus.js?v=481363e';
-import {owned, cantSwitch, captainOf, clock, tripPay, captainCost, allCaptains} from './fleet.js?v=481363e';
-import {men} from './crew.js?v=481363e';
-import {SPECS, crewLayout} from './ships.js?v=481363e';
-import {piecesOf, studied, allPieces} from './shipyard.js?v=481363e';
-import {HARBORS} from './world.js?v=481363e';
-import {planSources} from './combat.js?v=481363e';
-import {ranksBody} from './records.js?v=481363e';
-import {myLevel, shipLevel, siteLevel, standing, LEVEL_WORD} from './levels.js?v=481363e';
-import {homeBase} from './cities.js?v=481363e';
+import {SHIPS, PLANS, CAPTAIN, UPGRADES} from './config.js?v=08a3c49';
+import {G, ship, lvl, shipName, capOf, CARRY} from './state.js?v=08a3c49';
+import {IC, card, top, tabBar, tabs, shipImg, bar, chip, peg, yardAct, RENAME_COST, crewCards} from './menus.js?v=08a3c49';
+import {owned, cantSwitch, captainOf, clock, tripPay, captainCost, allCaptains} from './fleet.js?v=08a3c49';
+import {men} from './crew.js?v=08a3c49';
+import {SPECS, crewLayout} from './ships.js?v=08a3c49';
+import {piecesOf, studied, allPieces} from './shipyard.js?v=08a3c49';
+import {HARBORS} from './world.js?v=08a3c49';
+import {planSources} from './combat.js?v=08a3c49';
+import {ranksBody} from './records.js?v=08a3c49';
+import {myLevel, shipLevel, siteLevel, standing, LEVEL_WORD} from './levels.js?v=08a3c49';
+import {homeBase} from './cities.js?v=08a3c49';
 
 const PIN = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 H15 L14.2 9.5 L18 13.5 V15 H13 L12 22 L11 15 H6 V13.5 L9.8 9.5Z" fill="#c4473b" stroke="#5a1e14" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
 export const atHome = () => !!(G.dock && G.dock.mode === 'moored' && homeBase(G.dock.h)); // P140: or at one of your cities
@@ -40,7 +40,7 @@ function mineCard(t){
   const perHour = Math.round(tripPay(t)*3600/(CAPTAIN.tripSeconds + CAPTAIN.restSeconds));
   const cap = on ? '' : c ? `<div class="cap">${peg('#2f5f8a', true)}<div><b>${c.n}</b><small>${c.out ? `Out fishing · back in ${clock(c.t)}` : `In port · sails in ${clock(c.t)}`}<br>${tripPay(t)} drachmae a trip, about ${perHour} an hour</small></div></div>`
     : home && (G.S.idleCaps || []).length ? `<button class="btn ghostdark" data-act="capgive" data-t="${t}">Give her ${G.S.idleCaps[0]}</button>`
-    : home ? `<button class="btn ghostdark" data-act="captain" data-t="${t}" ${S.gold >= captainCost() ? '' : 'disabled'}>Hire a captain ${chip(IC.coin, captainCost())}</button><small>A captain fishes with her and earns about ${perHour} drachmae an hour, even while the game is closed (up to 2 hours). Each one costs more than the last.</small>`
+    : home ? `<button class="btn ghostdark" data-act="captain" data-t="${t}" ${S.gold >= captainCost() ? '' : 'disabled'}>Hire a captain ${chip(IC.coin, captainCost())}</button><small>A captain fishes with her and earns about ${perHour} drachmae an hour, even while the game is closed (up to ${CAPTAIN.offline/3600} hours). Each one costs more than the last.</small>`
     : `<small>Back at Kallisto you can hire a captain to earn with her: about ${perHour} drachmae an hour.</small>`;
   const sw = on ? '' : home ? `<button class="btn" data-act="switch" data-t="${t}" ${cantSwitch(t) ? 'disabled' : ''}>${c && c.out ? 'She is at sea' : 'Sail her'}</button>${cantSwitch(t) && !(c && c.out) ? `<small>${cantSwitch(t)}</small>` : ''}` : '<small>You can change ships at Kallisto.</small>';
   return `<section class="card fcard ${on ? 'on' : ''}"><div class="fhead">${shipImg(sh.model, look)}<div class="fname"><h3>${shipName(t)}</h3><small>${sh.name}</small>${where}${lvChip(shipLevel(t))}<div class="fbtns"><button class="btn small ${tabs.renamePick === t ? 'on' : ''}" data-act="renamepick" data-t="${t}">Rename</button><button class="btn small" data-act="record" data-n="${G.slot}" data-t="${t}">Her record</button></div></div></div>${renameRow(t)}

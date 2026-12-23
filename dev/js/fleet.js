@@ -1,7 +1,7 @@
 // Your fleet: every ship you build stays yours, moored at Kallisto with its own upgrades, hull and paint.
 // Switch ships at the Kallisto shipwright. Your crew comes with you (sailors beyond the seats wait on the pier).
-import {SHIPS, CAPTAIN, UPGRADES} from './config.js?v=481363e';
-import {G, ship, used, capOf, LOADS} from './state.js?v=481363e';
+import {SHIPS, CAPTAIN, UPGRADES} from './config.js?v=08a3c49';
+import {G, ship, used, capOf, LOADS} from './state.js?v=08a3c49';
 
 export const owned = () => G.S.owned || (G.S.owned = Array.from({length:G.S.tier + 1}, (_, i) => i));
 export const has = t => owned().includes(t);
@@ -40,7 +40,7 @@ export function hireCaptain(t){
   const used = new Set(allCaptains().map(c => c.n)), n = CAPTAIN.names.find(x => !used.has(x)) || 'Captain Nikon';
   S.gold -= cost; S.captains = {...(S.captains || {}), [t]:{n, out:true, t:CAPTAIN.tripSeconds}}; return n;
 }
-// P65: captains keep working after you close the game, for up to 2 hours. Returns what they brought back meanwhile (it waits in the purse).
+// P65: captains keep working after you close the game, for up to 8 hours (P145; was 2). Returns what they brought back meanwhile (it waits in the purse).
 export function offlineEarnings(){
   const S = G.S, away = Math.min(CAPTAIN.offline, Date.now()/1000 - (S.lastSeen || Infinity)); if (!S.captains || !(away > 60)) return 0;
   let sum = 0; for (const t of Object.keys(S.captains)) if (+t !== S.tier) sum += Math.floor(away/(CAPTAIN.tripSeconds + CAPTAIN.restSeconds)*tripPay(+t));

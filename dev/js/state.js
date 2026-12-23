@@ -1,8 +1,8 @@
 // Everything that changes while playing, plus saving and loading.
-import {SHIPS, TUNING, SAVE_VERSION, SAVE_KEY, OLD_SAVE_KEYS, SETTINGS_KEY, UPGRADES, FISH, GOODS, WAREHOUSE, REVEAL} from './config.js?v=481363e';
-import {START, HOME, MAP, ISLANDS, SPOTS, WRECKS, EXP_N, EXP_CELL, SIDES_KEY, sidesFrom} from './world.js?v=481363e';
-import {sfx} from './audio.js?v=481363e';
-import {revealArea} from './war.js?v=481363e';
+import {SHIPS, TUNING, SAVE_VERSION, SAVE_KEY, OLD_SAVE_KEYS, SETTINGS_KEY, UPGRADES, FISH, GOODS, WAREHOUSE, REVEAL, SARDINES} from './config.js?v=08a3c49';
+import {START, HOME, MAP, ISLANDS, SPOTS, WRECKS, EXP_N, EXP_CELL, SIDES_KEY, sidesFrom} from './world.js?v=08a3c49';
+import {sfx} from './audio.js?v=08a3c49';
+import {revealArea} from './war.js?v=08a3c49';
 
 // G = the live game. G.S is the part that gets saved.
 export const G = {
@@ -69,7 +69,10 @@ export function addMat(k, n){ G.S[HAVE[k]] = Math.min(have(k) + n, Math.max(have
 // What the ship carries. Each kind has its own limit: fish (the hold), wood, bronze and trade goods (SHIPS[t].cap).
 export const LOADS = ['fish', 'wood', 'bronze', 'iron', 'linen', 'goods'];
 export const loadOf = k => FISH[k] ? 'fish' : GOODS[k] ? 'goods' : k;
-export function used(cat, cargo = G.S.cargo){ const keys = cat === 'fish' ? Object.keys(FISH) : cat === 'goods' ? Object.keys(GOODS) : [cat]; return keys.reduce((a, k) => a + (cargo[k] || 0), 0); }
+export function used(cat, cargo = G.S.cargo){ const keys = cat === 'fish' ? Object.keys(FISH) : cat === 'goods' ? Object.keys(GOODS) : [cat]; return keys.reduce((a, k) => a + (cargo[k] || 0)/(k === 'sardine' ? SARDINES : 1), 0); } // P145: 100 sardines fill one hold space
+// how many more sardines fit in the hold, and the hold as whole spaces for the screens ("4 of 10")
+export const sardineRoom = () => Math.max(0, Math.floor((ship().hold - used('fish'))*SARDINES + 1e-6));
+export const holdShown = () => Math.ceil(used('fish') - 1e-6);
 // P93 (Nicholas: a full load of wood from a camp paid for just one upgrade, so explorers kept sailing home): every ship carries
 // 75% more wood, bronze, iron, linen and goods than the numbers in config SHIPS (the fish hold is unchanged)
 export const CARRY = 1.75;
@@ -91,7 +94,7 @@ export function shipDeed(name){ const r = shipRecord(); r.deeds = [...new Set([.
 
 export function newSave(){
   return {version:SAVE_VERSION, econ:2, tier:0, gold:0, ware:0, bronze:0, iron:0, linen:0, cargo:{sardine:0, tuna:0, swordfish:0, wood:0, bronze:0, iron:0, linen:0, wine:0, oil:0, pottery:0, obsidian:0, dye:0},
-    x:START.x, y:START.y, a:START.a, map:MAP.key, hull:SHIPS[0].hull, hint:true, playSeconds:0, world:null, explored:null, look:{}, p49:true, ram15:true, p65:true, plans:[0], camps:[], stats:{}, shipStats:{}, colors:{paint:[], sail:[]}};
+    x:START.x, y:START.y, a:START.a, map:MAP.key, hull:SHIPS[0].hull, hint:true, playSeconds:0, world:null, explored:null, look:{}, p49:true, ram15:true, p65:true, fish145:true, plans:[0], camps:[], stats:{}, shipStats:{}, colors:{paint:[], sail:[]}};
 }
 
 function read(key){ try { return JSON.parse(localStorage.getItem(key)); } catch(e){ return null; } }
@@ -128,6 +131,8 @@ function migrate(o){
   if (!o.p65){ o.p65 = true; const looks = [o.look || {}, ...Object.values(o.looks || {})]; o.colors = {paint:[...new Set(looks.map(l => l.paint).filter(Boolean))], sail:[...new Set(looks.map(l => l.sail).filter(Boolean))]}; }
   // P120: a save that already beat the pirate king gets what beating him gives now: the Paralos's plans and the first piece of the Hexeres
   if ((o.chapter || 0) >= 1 && !(o.pieceFrom || []).includes('king:paralos')){ o.pieces = {...(o.pieces || {}), 13:1, 12:Math.max(1, (o.pieces || {})[12] || 0)}; o.pieceFrom = [...(o.pieceFrom || []), 'king:paralos', 'king:hexeres']; }
+  // P145: sardines are counted by the hundreds now and priced each at a thirtieth of the old price: an old sardine aboard becomes 30
+  if (!o.fish145){ o.fish145 = true; if (o.cargo.sardine) o.cargo.sardine *= 30; [...(o.reqs || []), ...(o.board || [])].forEach(r => { if (r && r.kind === 'sardine' && r.n < 50){ r.n *= 30; if (r.got) r.got *= 30; } }); }
   if (!o.ram15){ o.ram15 = true; o.ram = Math.ceil((o.ram || 0)/2); } // P64: the ram went from 30 levels to 15
   if (!o.p49){ o.p49 = true; const g = o.goal || 0; o.goal = g < 7 ? g : g === 7 ? 8 : g + 2;
     const own = o.owned || Array.from({length:(o.tier || 0) + 1}, (_, i) => i); o.plans = [...new Set([0, ...own])];

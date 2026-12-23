@@ -2,10 +2,10 @@
 // G.S.cities = {Paros:{ready:<epoch s>, lv:{storage, stores, trade}, t:<epoch s, paid up to>, bank:<drachmae waiting>}}
 // Found one at the harbor of an island you hold (a cleared fortress or a free port). It is built in real time, so it keeps going
 // while the game is closed; then it pays every hour into its treasury, at most CITY.hold seconds' worth, until you collect.
-import {CITY, WAR3} from './config.js?v=481363e';
-import {G} from './state.js?v=481363e';
-import {HARBORS} from './world.js?v=481363e';
-import {isHeld} from './war.js?v=481363e';
+import {CITY, WAR3} from './config.js?v=08a3c49';
+import {G} from './state.js?v=08a3c49';
+import {HARBORS} from './world.js?v=08a3c49';
+import {isHeld} from './war.js?v=08a3c49';
 
 const now = () => Date.now()/1000;
 export const cities = () => G.S.cities || (G.S.cities = {});
@@ -35,7 +35,8 @@ export function accrue(){
   return added; }
 export const bank = () => Math.floor(Object.values(cities()).reduce((n, c) => n + (c.bank || 0), 0));
 export const full = () => Object.keys(cities()).some(n => rateOf(n) && (cityOf(n).bank || 0) >= rateOf(n)*CITY.hold/3600 - 1);
-export function collect(double){ accrue(); const b = bank(); if (!b) return 0; const pay = b + (double ? Math.min(b, CITY.videoMax) : 0);
+// extra: what else came in while you were away (captains, the crew's fishing), doubled too by the video on the While you were away page
+export function collect(double, extra = 0){ accrue(); const b = bank(), pay = b + (double ? Math.min(b + extra, CITY.videoMax) : 0); if (!pay) return 0;
   for (const c of Object.values(cities())) c.bank = 0; G.S.gold += pay; return pay; }
 
 export function found(h){ const cost = foundCost(h && h.is.name); if (!canFoundAt(h) || G.S.gold < cost) return false;

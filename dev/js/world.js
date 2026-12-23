@@ -1,7 +1,7 @@
 // The world: which map, islands (real outlines), zones, fishing spots, wrecks, raiders, land collision, and the wave math.
 // Pure data and math, no 3D here.
-import {TUNING, SETTINGS_KEY, WRECK_SIZES, NEUTRAL_R, FORTS, CAMPS, SIDES} from './config.js?v=481363e';
-import {MAPDATA} from './mapdata.js?v=481363e';
+import {TUNING, SETTINGS_KEY, WRECK_SIZES, NEUTRAL_R, FORTS, CAMPS, SIDES} from './config.js?v=08a3c49';
+import {MAPDATA} from './mapdata.js?v=08a3c49';
 
 export function hash(a, b){ const s = Math.sin(a*127.1 + b*311.7)*43758.5453; return s - Math.floor(s); }
 export function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -223,7 +223,8 @@ let spots, wrecks, raiders;
              // P65: the Shallows aren't a safe place: a few little raider boats sail here too, but none right off the Kallisto pier
              ...scatter(43, 8, 900*S, (x, y) => landDist(x, y) > 180 && zoneAt(x, y) === 0 && Math.hypot(x - HOME_.x, y - HOME_.y) > 1700).map(p => ({kind:'dinghy', home:p}))];
 }
-export const SPOTS = spots.map(p => ({...p, kind: zoneAt(p.x, p.y) === 0 ? 'tuna' : 'swordfish', stock:TUNING.spotStock, regen:0}));
+// P145: big fish are rare: 24 spots instead of 40 (two of every five dropped, so the ones near Kallisto stay)
+export const SPOTS = spots.filter((p, i) => i % 5 !== 1 && i % 5 !== 3).map(p => ({...p, kind: zoneAt(p.x, p.y) === 0 ? 'tuna' : 'swordfish', stock:TUNING.spotStock, regen:0}));
 // each wreck has a size (small, medium, large), picked from its spot so it stays the same every visit
 const wreckSize = i => { let r = hash(i, 13); for (const [k, w] of Object.entries(WRECK_SIZES)){ if ((r -= w.share) <= 0) return k; } return 'small'; };
 export const WRECKS = wrecks.map((p, i) => { const size = wreckSize(i); return {...p, size, stock:WRECK_SIZES[size].stock, regen:0, rot:hash(i,9)*6.28}; });

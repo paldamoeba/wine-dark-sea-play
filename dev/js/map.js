@@ -1,19 +1,19 @@
 // The full chart: opens from the minimap. Drag to look around, pinch or scroll to zoom, tap to set a course.
 // Turned 45 degrees like the camera, so "up" on the chart is "up" on the screen.
-import {omen} from './omens.js?v=481363e';
-import {OMENS} from './config.js?v=481363e';
-import {WORLD, MAP, ISLANDS, WRECKS, HARBORS, EXP_N, STADION, CITIES, PIER_LEN, zoneAt, landDist, pushOut, PORTS} from './world.js?v=481363e';
-import {IC, matPrice, goodPrice, goodSell, canBuyGood, GOOD_IC} from './menus.js?v=481363e';
-import {GOODS, LEADERS} from './config.js?v=481363e';
-import {sfx} from './audio.js?v=481363e';
-import {playVideo, toast} from './ui.js?v=481363e';
-import {ARENA} from './arena.js?v=481363e';
-import {enemies, planReward, planSources, combatState, noGoZones, wanted, war3, capitalStrength} from './combat.js?v=481363e';
-import {siteLevel, standing, LEVEL_COLOR} from './levels.js?v=481363e';
-import {TREASURE_ISLES, chestReady} from './quests.js?v=481363e';
-import {G, ship, isExplored, reveal, save, saveSettings} from './state.js?v=481363e';
-import {WAR_COL, warOn, warCells, ownerOf, ownersKey, leaderDown} from './war.js?v=481363e';
-import {cityReady} from './cities.js?v=481363e';
+import {omen} from './omens.js?v=08a3c49';
+import {OMENS} from './config.js?v=08a3c49';
+import {WORLD, MAP, ISLANDS, WRECKS, HARBORS, EXP_N, STADION, CITIES, PIER_LEN, zoneAt, landDist, pushOut, PORTS} from './world.js?v=08a3c49';
+import {IC, matPrice, goodPrice, goodSell, canBuyGood, GOOD_IC} from './menus.js?v=08a3c49';
+import {GOODS, LEADERS} from './config.js?v=08a3c49';
+import {sfx} from './audio.js?v=08a3c49';
+import {playVideo, toast} from './ui.js?v=08a3c49';
+import {ARENA} from './arena.js?v=08a3c49';
+import {enemies, planReward, planSources, combatState, noGoZones, wanted, war3, capitalStrength} from './combat.js?v=08a3c49';
+import {siteLevel, standing, LEVEL_COLOR} from './levels.js?v=08a3c49';
+import {TREASURE_ISLES, chestReady} from './quests.js?v=08a3c49';
+import {G, ship, isExplored, reveal, save, saveSettings} from './state.js?v=08a3c49';
+import {WAR_COL, warOn, warCells, ownerOf, ownersKey, leaderDown} from './war.js?v=08a3c49';
+import {cityReady} from './cities.js?v=08a3c49';
 
 const $ = id => document.getElementById(id);
 const el = $('mapView'), cv = $('mapCv'), main = cv.getContext('2d');

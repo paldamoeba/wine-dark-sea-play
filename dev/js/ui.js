@@ -1,40 +1,40 @@
 // Screen UI: top bar, messages, zone banner, harbor and settings sheets.
-import {TROPHIES, has as hasTrophy, cupSVG, trophyCount} from './trophies.js?v=481363e';
-import {comeBack, leave, load as netLoad, state as netState} from './online.js?v=481363e';
-import {SHIPS, FISH, TUNING, QUALITY, CREW, GOD_BLESSINGS, TIMBER, WAREHOUSE, OMENS} from './config.js?v=481363e';
-import {ZONES, MAP, ISLANDS, WORLD, CITIES, HARBORS, home, rival} from './world.js?v=481363e';
-import {showRewarded, ads, adPrivacy, CONSENT_TEST, consentTest} from './ads.js?v=481363e';
-import {APP, RELEASE, PUBLIC, G, shipName, ship, holdUsed, have, rank, save, saveSettings, resetSave, revealAll, lvl, pay, addMat, room, unload, used, capOf, LOADS, wareRoom, stat, gain} from './state.js?v=481363e';
-import {colorHeld, unlockColor, colorName} from './colors.js?v=481363e';
-import {CYCLE} from './daynight.js?v=481363e';
-import {applyQuality, project, view, CAM_ANGLES, saverOn} from './scene.js?v=481363e';
-import {swapBoat, refreshAllTrees} from './entities.js?v=481363e';
-import {setZoom} from './input.js?v=481363e';
-import {PAINTS, SAILS, GODS, SPECS} from './ships.js?v=481363e';
-import {tutHTML} from './tutorial.js?v=481363e';
-import {founded, blessing} from './crew.js?v=481363e';
-import {WHALE} from './wildlife.js?v=481363e';
-import {startStudy, startBuild, watchedVideo, checkYard, timeLeft, mmss} from './shipyard.js?v=481363e';
-import {board, active, accept, decline, drop, deliver, canDeliver, progress, pillText, goal, collect} from './quests.js?v=481363e';
-import {REQUESTS, GOALS, UPGRADES} from './config.js?v=481363e';
-import {effectText, buy} from './upgrades.js?v=481363e';
-import {fleetHTML} from './fleetpage.js?v=481363e';
-import {myLevel} from './levels.js?v=481363e';
-import {askName} from './naming.js?v=481363e';
-import {FLAG_COST, RENAME_COST, flagHeld, stockLeft, takeStock, restock} from './menus.js?v=481363e';
-import {awayHTML} from './menus.js?v=481363e';
-import {GOOD_IC, WX_IC, harborHTML, bagHTML, councilHTML, repairCost, canBuyGood, tabs, tabBar, card, top, IC, sel, priceAt, catchValue, matPrice, matStep, matSell, goodPrice, goodSell} from './menus.js?v=481363e';
-import {GOODS, WAR} from './config.js?v=481363e';
-import {fly} from './fly.js?v=481363e';
-import {combatState, missionFor, missionHelpers, warScore, fortsOf} from './combat.js?v=481363e';
-import {LEADERS} from './config.js?v=481363e';
-import {launch, switchTo, hireCaptain, assignCaptain} from './fleet.js?v=481363e';
-import {found as foundCity, skipBuild, upgrade as cityUpgrade, collect as cityCollect, harborOf, homeBase, cityReady} from './cities.js?v=481363e';
-import {CITY} from './config.js?v=481363e';
-import {RANKS} from './records.js?v=481363e';
-import {W, KINDS} from './weather.js?v=481363e';
-import {sfx, SND, STYLES, BATTLE, MIX, applyVolumes, playNow} from './audio.js?v=481363e';
-import {setTimeOfDay} from './daynight.js?v=481363e';
+import {TROPHIES, has as hasTrophy, cupSVG, trophyCount} from './trophies.js?v=08a3c49';
+import {comeBack, leave, load as netLoad, state as netState} from './online.js?v=08a3c49';
+import {SHIPS, FISH, TUNING, QUALITY, CREW, GOD_BLESSINGS, TIMBER, WAREHOUSE, OMENS} from './config.js?v=08a3c49';
+import {ZONES, MAP, ISLANDS, WORLD, CITIES, HARBORS, home, rival} from './world.js?v=08a3c49';
+import {showRewarded, ads, adPrivacy, CONSENT_TEST, consentTest} from './ads.js?v=08a3c49';
+import {APP, RELEASE, PUBLIC, G, shipName, ship, holdUsed, have, rank, save, saveSettings, resetSave, revealAll, lvl, pay, addMat, room, unload, used, capOf, LOADS, wareRoom, stat, gain} from './state.js?v=08a3c49';
+import {colorHeld, unlockColor, colorName} from './colors.js?v=08a3c49';
+import {CYCLE} from './daynight.js?v=08a3c49';
+import {applyQuality, project, view, CAM_ANGLES, saverOn} from './scene.js?v=08a3c49';
+import {swapBoat, refreshAllTrees} from './entities.js?v=08a3c49';
+import {setZoom} from './input.js?v=08a3c49';
+import {PAINTS, SAILS, GODS, SPECS} from './ships.js?v=08a3c49';
+import {tutHTML} from './tutorial.js?v=08a3c49';
+import {founded, blessing} from './crew.js?v=08a3c49';
+import {WHALE} from './wildlife.js?v=08a3c49';
+import {startStudy, startBuild, watchedVideo, checkYard, timeLeft, mmss} from './shipyard.js?v=08a3c49';
+import {board, active, accept, decline, drop, deliver, canDeliver, progress, pillText, goal, collect} from './quests.js?v=08a3c49';
+import {REQUESTS, GOALS, UPGRADES} from './config.js?v=08a3c49';
+import {effectText, buy} from './upgrades.js?v=08a3c49';
+import {fleetHTML} from './fleetpage.js?v=08a3c49';
+import {myLevel} from './levels.js?v=08a3c49';
+import {askName} from './naming.js?v=08a3c49';
+import {FLAG_COST, RENAME_COST, flagHeld, stockLeft, takeStock, restock} from './menus.js?v=08a3c49';
+import {awayHTML} from './menus.js?v=08a3c49';
+import {GOOD_IC, WX_IC, harborHTML, bagHTML, councilHTML, repairCost, canBuyGood, tabs, tabBar, card, top, IC, sel, priceAt, catchValue, matPrice, matStep, matSell, goodPrice, goodSell} from './menus.js?v=08a3c49';
+import {GOODS, WAR} from './config.js?v=08a3c49';
+import {fly} from './fly.js?v=08a3c49';
+import {combatState, missionFor, missionHelpers, warScore, fortsOf} from './combat.js?v=08a3c49';
+import {LEADERS, SARDINES} from './config.js?v=08a3c49';
+import {launch, switchTo, hireCaptain, assignCaptain} from './fleet.js?v=08a3c49';
+import {found as foundCity, skipBuild, upgrade as cityUpgrade, collect as cityCollect, harborOf, homeBase, cityReady} from './cities.js?v=08a3c49';
+import {CITY} from './config.js?v=08a3c49';
+import {RANKS} from './records.js?v=08a3c49';
+import {W, KINDS} from './weather.js?v=08a3c49';
+import {sfx, SND, STYLES, BATTLE, MIX, applyVolumes, playNow} from './audio.js?v=08a3c49';
+import {setTimeOfDay} from './daynight.js?v=08a3c49';
 
 const $ = id => document.getElementById(id);
 
@@ -373,7 +373,7 @@ sheetEl.addEventListener('click', e => {
     S.crewName = ($('crewName').value.trim() || 'The Sea Swallows').slice(0, 24); S.gold -= CREW.foundCost;
     S.look = {...S.look, flag:$('crewGod').value}; S.crewGod = S.look.flag; S.crew = []; swapBoat(); sfx('fanfare'); toast(S.crewName + '!', 2.5);
   }
-  if (a === 'toss'){ const k = b.dataset.k; if (S.cargo[k] > 0){ S.cargo[k]--; toast('Thrown overboard'); } }
+  if (a === 'toss'){ const k = b.dataset.k; if (S.cargo[k] > 0){ S.cargo[k] = Math.max(0, S.cargo[k] - (k === 'sardine' ? SARDINES : 1)); toast('Thrown overboard'); } }
   if (a === 'tutnext' || a === 'tutback'){ tutPage += a === 'tutnext' ? 1 : -1; render(); sheetEl.scrollTop = 0; return; }
   if (a === 'tutdone'){ if (fromPause){ sheet = 'pause'; render(); sheetEl.scrollTop = 0; return; } closeSheet(); toast('Fair winds!', 2); return; }
   if (a === 'sail'){ closeSheet(); document.dispatchEvent(new Event('undock')); return; }
@@ -394,9 +394,10 @@ sheetEl.addEventListener('click', e => {
   if (a === 'buygood' || a === 'sellgood'){ const h = G.dock ? G.dock.h : HARBORS[0], k = b.dataset.k, from = b.closest('.job').querySelector('.jic');
     if (a === 'buygood'){ const q = Math.min(+b.dataset.n || 1, room('goods'), stockLeft(h, k)), c = q*goodPrice(h, k); if (q > 0 && S.gold >= c && canBuyGood(h, k)){ takeStock(h, k, q); sfx('buy'); fly(from, 'hold', GOOD_IC(k), Math.min(5, q + 1)); S.gold -= c; S.cargo[k] = (S.cargo[k] || 0) + q; } }
     if (a === 'sellgood' && S.cargo[k]){ const g = S.cargo[k]*goodSell(h, k); sfx('coins'); fly(from, 'gold', IC.coin, coinsFor(g), S.gold, S.gold + g, `+${g}`); S.gold += g; S.cargo[k] = 0; progress('trade'); } }
-  if (a === 'sell'){ const g = catchValue(G.dock ? G.dock.h : HARBORS[0]);
+  // P145: a fish buyer at sea takes the whole catch for less (SHORE_FISH.sea); harbors pay it all
+  if (a === 'sell' || a === 'sellsea'){ const g = catchValue(a === 'sellsea' ? null : G.dock ? G.dock.h : HARBORS[0]);
     if (g){ sfx('coins'); const tiles = [...sheetEl.querySelectorAll('.tiles .tile:not(.dim)')], n = coinsFor(g); fly(tiles.length ? tiles : b, 'gold', IC.coin, n, S.gold, S.gold + g, `+${g}`); }
-    S.gold += g; for (const k in FISH) S.cargo[k] = 0; progress('sell'); }
+    S.gold += g; for (const k in FISH) S.cargo[k] = 0; if (a === 'sell') progress('sell'); }
   if (a === 'repair'){ const {gold, wood} = repairCost(), by = b.dataset.by, heal = n => { S.hull = Math.min(sh.hull, S.hull + n); sfx('hammer'); stat('repairs'); };
     if (by === 'video'){ playVideo(() => { G.S.hull = ship().hull; sfx('hammer'); render(); }, 'This one repairs your ship.', 'Repaired!'); return; }
     if (by === 'gold' && S.gold > 0){ const c = Math.min(gold, S.gold); S.gold -= c; heal(c/TUNING.repairGold[rank()]); }
@@ -412,8 +413,8 @@ sheetEl.addEventListener('click', e => {
   if (a === 'cityfound' && G.dock && foundCity(G.dock.h)){ sfx('fanfare'); toast(`${G.dock.h.is.name}: the builders are at work`, 3.5); }
   if (a === 'cityskip' && G.dock){ const n = G.dock.h.is.name; playVideo(() => { skipBuild(n); save(); render(); }); return; }
   if (a === 'cityup' && G.dock && cityUpgrade(G.dock.h.is.name, b.dataset.k)){ sfx('hammer'); toast(`${CITY.ups[b.dataset.k].name} built`, 2.4); }
-  if (a === 'citycollect'){ const was = S.gold, p = cityCollect(false); if (p){ S.gold = was; sfx('coins'); fly(b, 'gold', IC.coin, coinsFor(p), was, was + p, `+${p}`); S.gold = was + p; } if (sheet === 'away'){ save(); setTimeout(closeSheet, 900); return; } }
-  if (a === 'citycollect2'){ playVideo(() => { const was = S.gold, p = cityCollect(true); if (p){ sfx('coins'); toast(`Your cities paid ${p}`, 3); } save(); if (sheet === 'away') closeSheet(); else render(); }, 'This one doubles what your cities paid.', 'Doubled!'); return; }
+  if (a === 'citycollect'){ const was = S.gold, p = cityCollect(false); if (p){ S.gold = was; sfx('coins'); fly(b, 'gold', IC.coin, coinsFor(p), was, was + p, `+${p}`); S.gold = was + p; } if (sheet === 'away'){ G.away = null; save(); setTimeout(closeSheet, p ? 900 : 0); return; } }
+  if (a === 'citycollect2'){ playVideo(() => { const A = sheet === 'away' && G.away || {}, extra = (A.cap || 0) + (A.crew || 0); if (sheet === 'away') G.away = null; const was = S.gold, p = cityCollect(true, extra); if (p){ sfx('coins'); toast(`+${p} drachmae`, 3); } save(); if (sheet === 'away') closeSheet(); else render(); }, 'This one doubles what your cities paid.', 'Doubled!'); return; }
   if (a === 'citygo'){ const h = b.dataset.n === 'Kallisto' ? HARBORS[0] : harborOf(b.dataset.n); if (!h || combatState.threat) return;
     const go = () => { closeSheet(); document.dispatchEvent(new CustomEvent('fastto', {detail:h})); };
     if (b.dataset.by === 'video'){ playVideo(go, `This one takes you to ${b.dataset.n}.`, `${b.dataset.n}!`); return; }

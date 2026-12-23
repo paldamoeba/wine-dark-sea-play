@@ -1,6 +1,6 @@
 // P78: what only the phone app needs: the Android back button, and saving the moment the app is put away.
-import {G, save} from './state.js?v=481363e';
-import {note} from './ads.js?v=481363e';
+import {G, save} from './state.js?v=08a3c49';
+import {note} from './ads.js?v=08a3c49';
 const N = window.Capacitor, App = N && N.isNativePlatform && N.isNativePlatform() && N.Plugins && N.Plugins.App;
 export const isApp = !!App;
 if (App){

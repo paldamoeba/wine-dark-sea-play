@@ -1,12 +1,12 @@
 // Things to do: the first-voyage goals, the request board in every harbor, and messages in bottles (coins, notes, treasure maps).
 // Other modules report what happens with progress(type, kind, n): 'catch', 'sell', 'wood', 'salvage', 'sink', 'build', 'board', 'camp', 'fort'.
-import {FISH, GOALS, REQUESTS, BOTTLES, SHIPS, STARTER_GOALS, CAMPS, PLANS, REVEAL, LAIR_NEED} from './config.js?v=481363e';
-import {WORLD, ISLANDS, HARBORS, landDist, rng, hash, waveAt, zoneAt} from './world.js?v=481363e';
-import {G, save, ship, lvl, rank, gain, putAboard, reveal, stat} from './state.js?v=481363e';
-import {scene} from './scene.js?v=481363e';
-import {mesh} from './models.js?v=481363e';
-import {toast} from './ui.js?v=481363e';
-import {sfx} from './audio.js?v=481363e';
+import {FISH, GOALS, REQUESTS, BOTTLES, SHIPS, STARTER_GOALS, CAMPS, PLANS, REVEAL, LAIR_NEED} from './config.js?v=08a3c49';
+import {WORLD, ISLANDS, HARBORS, landDist, rng, hash, waveAt, zoneAt} from './world.js?v=08a3c49';
+import {G, save, ship, lvl, rank, gain, putAboard, reveal, stat} from './state.js?v=08a3c49';
+import {scene} from './scene.js?v=08a3c49';
+import {mesh} from './models.js?v=08a3c49';
+import {toast} from './ui.js?v=08a3c49';
+import {sfx} from './audio.js?v=08a3c49';
 
 const T = window.THREE;
 const named = ISLANDS.filter(i => i.name && !i.frame && !i.port);
@@ -37,11 +37,11 @@ function makeOffer(){
   const S = G.S, R = rng((S.reqSeed = (S.reqSeed || 7) + 1)*7919 + seed++), who = pick(R, REQUESTS.who);
   const types = ['catch', 'catch', 'deliver', 'salvage', 'wood', 'visit', ...(rank() >= 1 ? ['sink', 'deliver'] : [])], t = pick(R, types);
   const fish = rank() >= 1 && R() < .4 ? 'swordfish' : R() < .55 ? 'sardine' : 'tuna', fn = n => n > 1 ? FISH[fish].label.toLowerCase() + (fish === 'tuna' || fish === 'swordfish' ? '' : 's') : FISH[fish].label.toLowerCase();
-  if (t === 'catch'){ const n = fish === 'sardine' ? 3 + Math.floor(R()*4) : 1 + Math.floor(R()*3);
-    return {t, kind:fish, n, got:0, gold:Math.round(n*FISH[fish].price*1.5 + 6), text:`Catch ${n} ${fn(n)}`, who}; }
+  if (t === 'catch'){ const n = fish === 'sardine' ? 100 + 25*Math.floor(R()*5) : 1 + Math.floor(R()*3); // P145: sardines by the hundred
+    return {t, kind:fish, n, got:0, gold:Math.round(n*FISH[fish].job*1.5 + 6), text:`Catch ${n} ${fn(n)}`, who}; }
   const reach = rank() >= 1 ? Infinity : 6500, close = o => Math.hypot(o.x - S.x, o.y - S.y) < reach; // the rowboat gets jobs near home
-  if (t === 'deliver'){ const hs = HARBORS.filter(h => (!G.dock || h !== G.dock.h) && close(h.dock)), h = hs.length ? pick(R, hs) : HARBORS[0], n = fish === 'sardine' ? 3 + Math.floor(R()*3) : 1 + Math.floor(R()*2);
-    return {t, kind:fish, n, to:h.is.name, gold:Math.round(n*FISH[fish].price*2 + 12), text:`Bring ${n} ${fn(n)} to ${h.is.name}`, who}; }
+  if (t === 'deliver'){ const hs = HARBORS.filter(h => (!G.dock || h !== G.dock.h) && close(h.dock)), h = hs.length ? pick(R, hs) : HARBORS[0], n = fish === 'sardine' ? 100 + 50*Math.floor(R()*3) : 1 + Math.floor(R()*2);
+    return {t, kind:fish, n, to:h.is.name, gold:Math.round(n*FISH[fish].job*2 + 12), text:`Bring ${n} ${fn(n)} to ${h.is.name}`, who}; }
   if (t === 'salvage'){ const n = 2 + Math.floor(R()*3); return {t, n:n*5, got:0, gold:n*5 + 6, text:`Salvage ${n*5} wood from wrecks`, who}; }
   if (t === 'wood'){ const n = 3 + Math.floor(R()*3); return {t, n:n*4, got:0, gold:n*4 + 4, text:`Cut ${n*4} cypress wood`, who}; }
   if (t === 'visit'){ const near = named.filter(close), is = pick(R, near.length ? near : named), far = Math.hypot(is.x - G.S.x, is.y - G.S.y);
